@@ -1,11 +1,10 @@
 import { createClient } from "@supabase/supabase-js";
 
-const url = process.env.SUPABASE_URL!;
-const key = process.env.SUPABASE_SERVICE_ROLE_KEY!;
-
-export const supabase = createClient(url, key, {
-  auth: { persistSession: false },
-});
+export const supabase = createClient(
+  process.env.SUPABASE_URL ?? "https://placeholder.supabase.co",
+  process.env.SUPABASE_SERVICE_ROLE_KEY ?? "placeholder",
+  { auth: { persistSession: false } }
+);
 
 export type DbUser = {
   id: string;
