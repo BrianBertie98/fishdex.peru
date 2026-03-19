@@ -1,0 +1,312 @@
+﻿@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --font-body: "Trebuchet MS", "Segoe UI", "Avenir Next", sans-serif;
+  --font-pixel: "Courier New", monospace;
+  --bg-top: #020b18;
+  --bg-mid: #041e3a;
+  --bg-bottom: #07274d;
+  --panel: rgba(4, 20, 50, 0.92);
+  --panel-soft: rgba(6, 28, 68, 0.72);
+  --line: rgba(100, 200, 255, 0.22);
+  --line-strong: rgba(125, 232, 255, 0.38);
+  --text: #dff4ff;
+  --text-soft: rgba(160, 220, 255, 0.68);
+  --accent: #7de8ff;
+  --accent-strong: #00b8ff;
+  --accent-green: #7fffca;
+  --accent-gold: #ffd878;
+  --shadow-deep: 0 30px 90px rgba(0, 0, 0, 0.52);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-body), sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at 18% 12%, rgba(125, 232, 255, 0.08), transparent 30%),
+    radial-gradient(circle at 82% 20%, rgba(160, 240, 255, 0.05), transparent 26%),
+    linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bottom) 100%);
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 20%),
+    radial-gradient(circle at center, transparent 40%, rgba(0, 0, 0, 0.16) 100%);
+  z-index: -1;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+::selection {
+  background: rgba(0, 184, 255, 0.3);
+  color: white;
+}
+
+.shell {
+  width: min(100%, 1040px);
+  margin: 0 auto;
+  padding-inline: 0.85rem;
+}
+
+.display-title {
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 800;
+  background: linear-gradient(135deg, #7de8ff, #ffffff, #a0f0ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.pixel-font {
+  font-family: var(--font-pixel), monospace;
+}
+
+.glass-card {
+  background: linear-gradient(145deg, rgba(3, 20, 50, 0.97), rgba(2, 14, 38, 0.99));
+  border: 1px solid rgba(100, 200, 255, 0.25);
+  box-shadow: var(--shadow-deep), 0 0 60px rgba(0, 80, 160, 0.15);
+  backdrop-filter: blur(16px);
+}
+
+.glass-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(100, 220, 255, 0.55),
+    rgba(160, 240, 255, 0.92),
+    rgba(100, 220, 255, 0.55),
+    transparent
+  );
+}
+
+.section-kicker {
+  margin: 0;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(120, 200, 255, 0.56);
+}
+
+.aq-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 200, 255, 0.3) transparent;
+}
+
+.aq-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.aq-scroll::-webkit-scrollbar-thumb {
+  background: rgba(100, 200, 255, 0.3);
+  border-radius: 999px;
+}
+
+.bubble-particle {
+  animation-name: bubble-rise;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.caustic-layer {
+  background:
+    repeating-linear-gradient(
+      60deg,
+      transparent 0,
+      transparent 18px,
+      rgba(100, 200, 255, 0.018) 18px,
+      rgba(100, 200, 255, 0.018) 20px
+    ),
+    repeating-linear-gradient(
+      -60deg,
+      transparent 0,
+      transparent 22px,
+      rgba(100, 200, 255, 0.012) 22px,
+      rgba(100, 200, 255, 0.012) 24px
+    );
+  animation: caustic-shift 9s ease-in-out infinite alternate;
+}
+
+.swimmer {
+  position: absolute;
+  left: -160px;
+  opacity: 0;
+  animation-name: fish-swim;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  filter: drop-shadow(0 0 10px currentColor);
+}
+
+.swimmer.reverse {
+  left: auto;
+  right: -160px;
+  animation-name: fish-swim-reverse;
+}
+
+.swimmer.reverse svg {
+  transform: scaleX(-1);
+}
+
+.aquarium-input,
+.aquarium-select,
+.aquarium-textarea {
+  width: 100%;
+  border-radius: 0.85rem;
+  border: 1px solid rgba(100, 200, 255, 0.22);
+  background: rgba(0, 20, 55, 0.8);
+  color: #c7ebff;
+  padding: 0.72rem 0.9rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.aquarium-input::placeholder,
+.aquarium-textarea::placeholder {
+  color: rgba(120, 180, 255, 0.36);
+}
+
+.aquarium-input:focus,
+.aquarium-select:focus,
+.aquarium-textarea:focus {
+  outline: none;
+  border-color: rgba(100, 220, 255, 0.6);
+  box-shadow: 0 0 0 3px rgba(0, 150, 255, 0.08);
+  background: rgba(0, 26, 62, 0.88);
+}
+
+.aquarium-button {
+  border: 1px solid rgba(100, 200, 255, 0.28);
+  border-radius: 999px;
+  padding: 0.7rem 1.1rem;
+  color: #b8ebff;
+  background: rgba(0, 80, 160, 0.34);
+  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+}
+
+.aquarium-button:hover {
+  transform: translateY(-1px);
+  color: white;
+  border-color: rgba(150, 230, 255, 0.65);
+  background: rgba(0, 120, 220, 0.58);
+}
+
+.aquarium-button-primary {
+  background: linear-gradient(135deg, #0066cc, #0099ff);
+  border-color: rgba(120, 220, 255, 0.42);
+  color: white;
+  box-shadow: 0 6px 24px rgba(0, 100, 200, 0.42);
+}
+
+.aquarium-button-primary:hover {
+  background: linear-gradient(135deg, #0080ee, #00bbff);
+}
+
+.aquarium-button-danger {
+  background: rgba(120, 0, 0, 0.34);
+  border-color: rgba(255, 80, 80, 0.34);
+  color: #ffaaaa;
+}
+
+.aquarium-button-danger:hover {
+  background: rgba(180, 0, 0, 0.5);
+}
+
+@keyframes bubble-rise {
+  0% {
+    transform: translateY(0);
+    opacity: 0.65;
+  }
+  100% {
+    transform: translateY(-110vh);
+    opacity: 0;
+  }
+}
+
+@keyframes caustic-shift {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(32px);
+  }
+}
+
+@keyframes fish-swim {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  48% {
+    transform: translateX(calc(100vw + 160px));
+    opacity: 0.72;
+  }
+  100% {
+    transform: translateX(calc(100vw + 160px));
+    opacity: 0;
+  }
+}
+
+@keyframes fish-swim-reverse {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  48% {
+    transform: translateX(calc(-100vw - 160px));
+    opacity: 0.72;
+  }
+  100% {
+    transform: translateX(calc(-100vw - 160px));
+    opacity: 0;
+  }
+}
+
+@media (min-width: 768px) {
+  .shell {
+    padding-inline: 1.2rem;
+  }
+}
