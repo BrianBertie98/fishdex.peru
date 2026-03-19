@@ -24,9 +24,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ ok: false, message: "Elige una pregunta de seguridad y escribe tu respuesta." });
 
     // Validate access code
-    const { data: codeRow } = await supabase.from("access_codes").select("code").eq("code", accessCode).single();
+    const { data: codeRow, error: codeError } = await supabase.from("access_codes").select("code").eq("code", accessCode).single();
     if (!codeRow)
-      return NextResponse.json({ ok: false, message: "Código de acceso inválido. Pídelo al administrador." });
+      return NextResponse.json({ ok: false, message: `Código de acceso inválido. (${codeError?.message ?? "no data"})` });
 
     // Check if code already used by this username
     const { data: usedRow } = await supabase.from("used_codes")
