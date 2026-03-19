@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FishDex Peru — Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:'Exo 2',sans-serif;
+  min-height:100vh;
+  background:linear-gradient(180deg,#020b18 0%,#041e3a 50%,#062040 100%);
+  display:flex;align-items:center;justify-content:center;
+  padding:20px;overflow:hidden;
+}
+
+/* bubbles */
+.bubbles{position:fixed;inset:0;pointer-events:none;z-index:0;}
+.bubble{position:absolute;bottom:-60px;border-radius:50%;background:radial-gradient(circle at 35% 35%,rgba(255,255,255,0.4),rgba(120,200,255,0.05));border:1px solid rgba(120,200,255,0.2);animation:rise linear infinite;}
+@keyframes rise{0%{transform:translateY(0);opacity:.6;}100%{transform:translateY(-110vh);opacity:0;}}
+
+/* swimming fish */
+.bg-fish{position:fixed;pointer-events:none;z-index:0;opacity:0;animation:swimAcross linear infinite;will-change:transform;}
+.bg-fish svg{display:block;filter:drop-shadow(0 0 5px currentColor);}
+@keyframes swimAcross{
+  0%  {transform:translateX(-180px) translateY(0px);opacity:0;}
+  3%  {opacity:1;}
+  48% {transform:translateX(calc(100vw - 40px)) translateY(var(--wy1));opacity:.8;}
+  50% {transform:translateX(calc(100vw + 180px)) translateY(var(--wy2));opacity:0;}
+  100%{transform:translateX(calc(100vw + 180px)) translateY(var(--wy2));opacity:0;}
+}
+.bg-fish:not(.rtl) svg { transform-origin:center; scale:-1 1; }
+.bg-fish.rtl{animation-name:swimAcrossRTL;}
+@keyframes swimAcrossRTL{
+  0%  {transform:translateX(calc(100vw + 180px)) translateY(0px);opacity:0;}
+  3%  {opacity:1;}
+  48% {transform:translateX(40px) translateY(var(--wy1));opacity:.8;}
+  50% {transform:translateX(-180px) translateY(var(--wy2));opacity:0;}
+  100%{transform:translateX(-180px) translateY(var(--wy2));opacity:0;}
+}
+.bg-fish svg{animation:wiggle ease-in-out infinite;}
+@keyframes wiggle{
+  0%,100%{transform:rotate(0deg) scaleY(1);}
+  20%{transform:rotate(4deg) scaleY(1.04);}
+  40%{transform:rotate(-3deg) scaleY(.97);}
+  60%{transform:rotate(3deg) scaleY(1.03);}
+  80%{transform:rotate(-2deg) scaleY(.98);}
+}
+.caustic{position:fixed;inset:0;pointer-events:none;z-index:0;background:repeating-linear-gradient(60deg,transparent 0px,transparent 18px,rgba(100,200,255,0.015) 18px,rgba(100,200,255,0.015) 20px),repeating-linear-gradient(-60deg,transparent 0px,transparent 22px,rgba(100,200,255,0.012) 22px,rgba(100,200,255,0.012) 24px);animation:causticShift 8s ease-in-out infinite alternate;}
+@keyframes causticShift{from{transform:translateX(0);}to{transform:translateX(30px);}}
+
+/* main card */
+.card{
+  position:relative;z-index:1;
+  width:100%;max-width:420px;
+  background:linear-gradient(145deg,rgba(3,20,50,0.97),rgba(2,14,38,0.99));
+  border:1px solid rgba(100,200,255,0.25);
+  border-radius:16px;
+  box-shadow:0 30px 80px rgba(0,0,0,0.8),0 0 60px rgba(0,80,160,0.15);
+  overflow:hidden;
+}
+
+/* header */
+.card-header{
+  text-align:center;padding:28px 20px 20px;
+  background:linear-gradient(180deg,rgba(0,40,100,0.5),transparent);
+  border-bottom:1px solid rgba(100,200,255,0.1);
+  position:relative;
+}
+.card-header::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,rgba(100,220,255,0.6),rgba(160,240,255,0.9),rgba(100,220,255,0.6),transparent);}
+.logo{font-size:48px;display:block;margin-bottom:8px;animation:swim 4s ease-in-out infinite;}
+@keyframes swim{0%,100%{transform:translateX(0) rotate(0deg);}35%{transform:translateX(5px) rotate(3deg);}70%{transform:translateX(-5px) rotate(-3deg);}}
+.app-title{font-size:26px;font-weight:800;letter-spacing:2px;background:linear-gradient(135deg,#7de8ff,#ffffff,#a0f0ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.app-sub{font-size:11px;color:rgba(120,200,255,0.6);letter-spacing:3px;margin-top:3px;font-weight:300;}
+
+/* tabs */
+.tabs{display:flex;border-bottom:1px solid rgba(100,200,255,0.15);}
+.tab{flex:1;padding:12px;text-align:center;font-size:13px;font-weight:600;color:rgba(100,180,255,0.5);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;letter-spacing:.5px;}
+.tab.active{color:#a0e8ff;border-bottom-color:#00aaff;}
+.tab:hover{color:#c0f0ff;}
+
+/* panels */
+.panel{display:none;padding:24px;}
+.panel.active{display:block;}
+
+/* form */
+label{font-size:11px;font-weight:600;color:rgba(100,180,255,0.7);letter-spacing:.5px;display:block;margin-bottom:4px;}
+input{width:100%;font-family:'Exo 2',sans-serif;font-size:14px;background:rgba(0,20,55,0.8);border:1px solid rgba(100,200,255,0.2);border-radius:8px;color:#c0e8ff;padding:10px 14px;transition:all .2s;margin-bottom:14px;}
+input:focus{outline:none;border-color:rgba(100,220,255,0.6);box-shadow:0 0 0 3px rgba(0,150,255,0.08);}
+input::placeholder{color:rgba(100,160,220,0.35);}
+
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+
+.btn{width:100%;padding:12px;border-radius:10px;font-family:'Exo 2',sans-serif;font-size:15px;font-weight:700;cursor:pointer;border:none;transition:all .2s;letter-spacing:.5px;margin-top:4px;}
+.btn-primary{background:linear-gradient(135deg,#0066cc,#0099ff);color:#fff;box-shadow:0 4px 20px rgba(0,100,200,0.4);}
+.btn-primary:hover{background:linear-gradient(135deg,#0080ee,#00bbff);box-shadow:0 6px 24px rgba(0,120,220,0.5);transform:translateY(-1px);}
+.btn-primary:active{transform:translateY(0);}
+
+.msg{font-size:12px;padding:8px 12px;border-radius:8px;margin-bottom:12px;font-weight:600;display:none;}
+.msg.error{background:rgba(200,0,0,0.2);border:1px solid rgba(255,80,80,0.3);color:#ff9090;}
+.msg.success{background:rgba(0,150,80,0.2);border:1px solid rgba(0,220,120,0.3);color:#80ffcc;}
+
+.divider{height:1px;background:rgba(100,200,255,0.1);margin:16px 0;}
+.hint{font-size:11px;color:rgba(100,160,255,0.5);text-align:center;margin-top:12px;}
+
+/* ── ADMIN PANEL ── */
+.admin-badge{display:inline-block;background:rgba(255,160,0,0.15);border:1px solid rgba(255,180,0,0.3);color:#ffd060;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;letter-spacing:1px;margin-left:8px;vertical-align:middle;}
+
+.user-row{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;border-radius:8px;
+  background:rgba(0,20,55,0.5);
+  border:1px solid rgba(100,200,255,0.1);
+  margin-bottom:8px;
+  transition:all .2s;
+}
+.user-row:hover{border-color:rgba(100,200,255,0.25);background:rgba(0,30,70,0.6);}
+.user-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#0066aa,#00aacc);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#fff;flex-shrink:0;}
+.user-info{flex:1;min-width:0;}
+.user-name{font-size:14px;font-weight:600;color:#c0e8ff;}
+.user-meta{font-size:11px;color:rgba(100,160,255,0.5);}
+.user-actions{display:flex;gap:6px;}
+.user-btn{padding:4px 10px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid;font-family:'Exo 2',sans-serif;transition:all .2s;}
+.user-btn.edit{background:rgba(0,80,160,0.4);border-color:rgba(100,200,255,0.3);color:#80c8ff;}
+.user-btn.edit:hover{background:rgba(0,100,200,0.6);color:#fff;}
+.user-btn.del{background:rgba(120,0,0,0.3);border-color:rgba(255,80,80,0.3);color:#ff9090;}
+.user-btn.del:hover{background:rgba(180,0,0,0.5);color:#fff;}
+.user-btn.reset{background:rgba(120,80,0,0.3);border-color:rgba(255,180,0,0.3);color:#ffc060;}
+.user-btn.reset:hover{background:rgba(180,120,0,0.5);color:#fff;}
+
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;}
+.stat-card{background:rgba(0,20,55,0.6);border:1px solid rgba(100,200,255,0.15);border-radius:10px;padding:12px;text-align:center;}
+.stat-num{font-size:24px;font-weight:800;color:#a0e8ff;}
+.stat-label{font-size:10px;color:rgba(100,160,255,0.5);letter-spacing:.5px;margin-top:2px;}
+
+.section-hdr{font-size:10px;font-weight:700;color:rgba(100,200,255,0.5);letter-spacing:2px;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid rgba(100,200,255,0.1);}
+
+.search-input{margin-bottom:12px;}
+
+/* role badge */
+.role-admin{background:rgba(200,120,0,0.2);border:1px solid rgba(255,160,0,0.3);color:#ffc060;font-size:9px;padding:1px 6px;border-radius:6px;margin-left:4px;}
+.role-user{background:rgba(0,80,160,0.2);border:1px solid rgba(0,160,255,0.2);color:#60b0ff;font-size:9px;padding:1px 6px;border-radius:6px;margin-left:4px;}
+
+.scroll-area{max-height:260px;overflow-y:auto;padding-right:4px;}
+.scroll-area::-webkit-scrollbar{width:3px;}
+.scroll-area::-webkit-scrollbar-thumb{background:rgba(100,200,255,0.3);border-radius:2px;}
+</style>
+</head>
+<body>
+
+<div class="bubbles" id="bubblesContainer"></div>
+<div class="caustic"></div>
+
+<div class="card">
+  <div class="card-header">
+    <span class="logo">🐠</span>
+    <div class="app-title">FISHDEX PERU</div>
+    <div class="app-sub">DIARIO DEL PESCADOR</div>
+  </div>
+
+  <div class="tabs" id="tabBar">
+    <div class="tab active" onclick="switchTab('login')">Iniciar Sesión</div>
+    <div class="tab" onclick="switchTab('register')">Registrarse</div>
+    <div class="tab" id="adminTab" style="display:none;" onclick="switchTab('admin')">Admin <span class="admin-badge">⚙</span></div>
+    <div class="tab" id="forgotTab" style="display:none;"></div>
+  </div>
+
+  <!-- LOGIN PANEL -->
+  <div class="panel active" id="loginPanel">
+    <div class="msg" id="loginMsg"></div>
+    <label>USUARIO</label>
+    <input type="text" id="loginUser" placeholder="Tu nombre de usuario" autocomplete="username">
+    <label>CONTRASEÑA</label>
+    <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:-4px;margin-bottom:2px;">
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12px;color:rgba(120,190,255,0.75);letter-spacing:.3px;font-weight:400;">
+        <div style="position:relative;width:36px;height:20px;flex-shrink:0;">
+          <input type="checkbox" id="rememberMe" style="opacity:0;width:0;height:0;position:absolute;" onchange="updateRememberToggle()">
+          <div id="rememberTrack" style="position:absolute;inset:0;border-radius:10px;background:rgba(0,40,80,0.7);border:1px solid rgba(100,200,255,0.25);transition:all .2s;cursor:pointer;" onclick="document.getElementById('rememberMe').click()"></div>
+          <div id="rememberThumb" style="position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:rgba(100,180,255,0.5);transition:all .2s;pointer-events:none;"></div>
+        </div>
+        Recordar mi sesión
+      </label>
+      <span style="font-size:10px;color:rgba(100,160,255,0.4);">Permanece conectado</span>
+    </div>
+    <button class="btn btn-primary" onclick="doLogin()">🎣 Entrar al Acuario</button>
+    <div style="text-align:center;margin-top:6px;">
+      <span onclick="switchTab('forgot')" style="font-size:11px;color:rgba(100,180,255,0.6);cursor:pointer;text-decoration:underline;text-underline-offset:3px;transition:color .2s;" onmouseover="this.style.color='rgba(140,210,255,0.9)'" onmouseout="this.style.color='rgba(100,180,255,0.6)'">¿Olvidaste tu contraseña?</span>
+    </div>
+    <div class="hint">¿No tienes cuenta? Usa la pestaña <b>Registrarse</b></div>
+  </div>
+
+  <!-- REGISTER PANEL -->
+  <div class="panel" id="registerPanel">
+    <div class="msg" id="registerMsg"></div>
+    <div class="form-row">
+      <div>
+        <label>NOMBRE</label>
+        <input type="text" id="regFirst" placeholder="Tu nombre">
+      </div>
+      <div>
+        <label>APELLIDO</label>
+        <input type="text" id="regLast" placeholder="Tu apellido">
+      </div>
+    </div>
+    <label>USUARIO</label>
+    <input type="text" id="regUser" placeholder="Elige un nombre de usuario" autocomplete="username">
+    <label>CORREO (opcional)</label>
+    <input type="email" id="regEmail" placeholder="tu@correo.com">
+    <label>DEPARTAMENTO / REGIÓN</label>
+    <select id="regRegion">
+      <option value="">— Selecciona tu región —</option>
+      <option value="Amazonas">🌿 Amazonas</option>
+      <option value="Áncash">⛰️ Áncash</option>
+      <option value="Apurímac">⛰️ Apurímac</option>
+      <option value="Arequipa">🌋 Arequipa</option>
+      <option value="Ayacucho">⛰️ Ayacucho</option>
+      <option value="Cajamarca">⛰️ Cajamarca</option>
+      <option value="Callao">🌊 Callao</option>
+      <option value="Cusco">🏔️ Cusco</option>
+      <option value="Huancavelica">⛰️ Huancavelica</option>
+      <option value="Huánuco">🌿 Huánuco</option>
+      <option value="Ica">🌊 Ica</option>
+      <option value="Junín">⛰️ Junín</option>
+      <option value="La Libertad">🌊 La Libertad</option>
+      <option value="Lambayeque">🌊 Lambayeque</option>
+      <option value="Lima">🏙️ Lima</option>
+      <option value="Loreto">🌿 Loreto</option>
+      <option value="Madre de Dios">🌿 Madre de Dios</option>
+      <option value="Moquegua">🌊 Moquegua</option>
+      <option value="Pasco">⛰️ Pasco</option>
+      <option value="Piura">🌊 Piura</option>
+      <option value="Puno">🏔️ Puno</option>
+      <option value="San Martín">🌿 San Martín</option>
+      <option value="Tacna">🌊 Tacna</option>
+      <option value="Tumbes">🌊 Tumbes</option>
+      <option value="Ucayali">🌿 Ucayali</option>
+    </select>
+    <label>CONTRASEÑA</label>
+    <input type="password" id="regPass" placeholder="Mínimo 4 caracteres" autocomplete="new-password">
+    <label>PREGUNTA DE SEGURIDAD</label>
+    <select id="regSecQuestion" style="font-family:'Exo 2',sans-serif;">
+      <option value="">— Elige una pregunta —</option>
+      <option value="¿Cuál es el nombre de tu primera mascota?">¿Cuál es el nombre de tu primera mascota?</option>
+      <option value="¿En qué ciudad naciste?">¿En qué ciudad naciste?</option>
+      <option value="¿Cuál es tu río o lago favorito para pescar?">¿Cuál es tu río o lago favorito para pescar?</option>
+      <option value="¿Cuál fue tu primer pez capturado?">¿Cuál fue tu primer pez capturado?</option>
+      <option value="¿Cuál es el nombre de tu madre?">¿Cuál es el nombre de tu madre?</option>
+      <option value="¿Cuál es tu apodo de pesca?">¿Cuál es tu apodo de pesca?</option>
+    </select>
+    <label>RESPUESTA SECRETA</label>
+    <input type="text" id="regSecAnswer" placeholder="Tu respuesta (no distingue mayúsculas)">
+    <label>CÓDIGO DE ACCESO</label>
+    <input type="text" id="regCode" placeholder="Ingresa el código que te dio el admin" onkeydown="if(event.key==='Enter')doRegister()">
+    <button class="btn btn-primary" onclick="doRegister()">🐟 Crear Mi Cuenta</button>
+    <div class="hint">El administrador te dará el código de acceso</div>
+  </div>
+
+
+  <!-- FORGOT PASSWORD PANEL -->
+  <div class="panel" id="forgotPanel">
+    <div style="text-align:center;margin-bottom:14px;">
+      <div style="font-size:28px;margin-bottom:6px;">🔑</div>
+      <div style="font-size:13px;font-weight:700;color:#a0e8ff;letter-spacing:1px;">RECUPERAR CONTRASEÑA</div>
+      <div style="font-size:11px;color:rgba(100,180,255,0.5);margin-top:3px;">Responde tu pregunta de seguridad</div>
+    </div>
+    <div class="msg" id="forgotMsg"></div>
+    <div id="forgotStep1">
+      <label>USUARIO</label>
+      <input type="text" id="forgotUser" placeholder="Tu nombre de usuario">
+      <button class="btn btn-primary" onclick="forgotStep1()" style="margin-top:4px;">Continuar →</button>
+    </div>
+    <div id="forgotStep2" style="display:none;">
+      <div style="background:rgba(0,40,80,0.4);border:1px solid rgba(100,200,255,0.15);border-radius:8px;padding:10px 12px;margin-bottom:12px;">
+        <div style="font-size:9px;color:rgba(100,180,255,0.5);letter-spacing:1px;margin-bottom:4px;">PREGUNTA DE SEGURIDAD</div>
+        <div style="font-size:13px;color:#c0e8ff;font-weight:600;" id="forgotQuestion">—</div>
+      </div>
+      <label>TU RESPUESTA</label>
+      <input type="text" id="forgotAnswer" placeholder="Escribe tu respuesta..." onkeydown="if(event.key==='Enter')forgotStep2()">
+      <button class="btn btn-primary" onclick="forgotStep2()" style="margin-top:4px;">Verificar →</button>
+    </div>
+    <div id="forgotStep3" style="display:none;">
+      <div style="background:rgba(0,80,40,0.3);border:1px solid rgba(0,200,100,0.2);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:12px;color:rgba(100,220,150,0.9);">
+        Identidad verificada. Elige una nueva contrasena.
+      </div>
+      <label>NUEVA CONTRASEÑA</label>
+      <input type="password" id="forgotNewPass" placeholder="Mínimo 4 caracteres" autocomplete="new-password">
+      <label>CONFIRMAR CONTRASEÑA</label>
+      <input type="password" id="forgotConfirmPass" placeholder="Repite la contraseña" onkeydown="if(event.key==='Enter')forgotStep3()">
+      <button class="btn btn-primary" onclick="forgotStep3()" style="margin-top:4px;">Guardar nueva contraseña</button>
+    </div>
+    <div style="text-align:center;margin-top:10px;">
+      <span onclick="switchTab('login')" style="font-size:11px;color:rgba(100,180,255,0.5);cursor:pointer;text-decoration:underline;">Volver al inicio de sesion</span>
+    </div>
+  </div>
+
+  <!-- ADMIN PANEL -->
+  <div class="panel" id="adminPanel">
+    <div class="section-hdr">RESUMEN DEL SISTEMA</div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-num" id="statUsers">0</div><div class="stat-label">USUARIOS</div></div>
+      <div class="stat-card"><div class="stat-num" id="statCatches">0</div><div class="stat-label">CAPTURAS</div></div>
+      <div class="stat-card"><div class="stat-num" id="statCodes">0</div><div class="stat-label">CÓDIGOS</div></div>
+    </div>
+
+    <div class="section-hdr">CÓDIGO DE ACCESO</div>
+    <div style="display:flex;gap:8px;margin-bottom:16px;align-items:flex-end;">
+      <div style="flex:1;">
+        <label>NUEVO CÓDIGO DE REGISTRO</label>
+        <input type="text" id="newCodeInput" placeholder="Ej: PESCA2024" style="margin:0;">
+      </div>
+      <button class="btn btn-primary" style="width:auto;padding:10px 16px;margin:0;" onclick="addCode()">+ Crear</button>
+    </div>
+    <div id="codesList" style="margin-bottom:16px;"></div>
+
+    <div class="section-hdr">USUARIOS REGISTRADOS</div>
+    <input class="search-input" type="text" id="userSearch" placeholder="Buscar usuario..." oninput="renderUserList()">
+    <div class="scroll-area" id="userList"></div>
+
+    <div class="divider"></div>
+    <button class="btn btn-primary" onclick="adminLogout()" style="background:linear-gradient(135deg,#440044,#660066);box-shadow:none;">🚪 Cerrar Sesión Admin</button>
+  </div>
+</div>
+
+<!-- EDIT USER MODAL (inline) -->
+<div id="editUserOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,5,20,.85);z-index:200;display:none;align-items:center;justify-content:center;">
+  <div style="background:linear-gradient(145deg,rgba(3,20,50,.98),rgba(2,14,38,.99));border:1px solid rgba(100,200,255,.3);border-radius:12px;width:360px;max-width:95vw;overflow:hidden;">
+    <div style="padding:12px 16px;background:linear-gradient(90deg,rgba(0,40,100,.8),rgba(0,60,130,.6));border-bottom:1px solid rgba(100,200,255,.2);display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:13px;font-weight:700;color:#a0e8ff;">✏️ Editar Usuario</span>
+      <div onclick="closeEditUser()" style="width:24px;height:24px;border-radius:50%;background:rgba(255,100,100,.2);border:1px solid rgba(255,100,100,.4);color:#ff8080;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;">✕</div>
+    </div>
+    <div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+      <input type="hidden" id="euId">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div><label>NOMBRE</label><input type="text" id="euFirst"></div>
+        <div><label>APELLIDO</label><input type="text" id="euLast"></div>
+      </div>
+      <div><label>USUARIO</label><input type="text" id="euUser"></div>
+      <div><label>CORREO</label><input type="email" id="euEmail"></div>
+      <div><label>REGIÓN / DEPARTAMENTO</label>
+        <select id="euRegion" style="font-family:'Exo 2',sans-serif;font-size:13px;background:rgba(0,20,55,.8);border:1px solid rgba(100,200,255,.2);border-radius:8px;color:#c0e8ff;padding:8px 12px;width:100%;">
+          <option value="">— Sin especificar —</option>
+          <option value="Amazonas">🌿 Amazonas</option>
+          <option value="Áncash">⛰️ Áncash</option>
+          <option value="Apurímac">⛰️ Apurímac</option>
+          <option value="Arequipa">🌋 Arequipa</option>
+          <option value="Ayacucho">⛰️ Ayacucho</option>
+          <option value="Cajamarca">⛰️ Cajamarca</option>
+          <option value="Callao">🌊 Callao</option>
+          <option value="Cusco">🏔️ Cusco</option>
+          <option value="Huancavelica">⛰️ Huancavelica</option>
+          <option value="Huánuco">🌿 Huánuco</option>
+          <option value="Ica">🌊 Ica</option>
+          <option value="Junín">⛰️ Junín</option>
+          <option value="La Libertad">🌊 La Libertad</option>
+          <option value="Lambayeque">🌊 Lambayeque</option>
+          <option value="Lima">🏙️ Lima</option>
+          <option value="Loreto">🌿 Loreto</option>
+          <option value="Madre de Dios">🌿 Madre de Dios</option>
+          <option value="Moquegua">🌊 Moquegua</option>
+          <option value="Pasco">⛰️ Pasco</option>
+          <option value="Piura">🌊 Piura</option>
+          <option value="Puno">🏔️ Puno</option>
+          <option value="San Martín">🌿 San Martín</option>
+          <option value="Tacna">🌊 Tacna</option>
+          <option value="Tumbes">🌊 Tumbes</option>
+          <option value="Ucayali">🌿 Ucayali</option>
+        </select>
+      </div>
+      <div><label>NUEVA CONTRASEÑA (dejar vacío = no cambiar)</label><input type="password" id="euPass" placeholder="••••••••"></div>
+      <div><label>ROL</label>
+        <select id="euRole" style="font-family:'Exo 2',sans-serif;font-size:13px;background:rgba(0,20,55,.8);border:1px solid rgba(100,200,255,.2);border-radius:8px;color:#c0e8ff;padding:8px 12px;width:100%;">
+          <option value="user">Usuario</option>
+          <option value="admin">Administrador</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px;">
+        <button onclick="closeEditUser()" style="padding:8px 16px;border-radius:8px;background:rgba(0,40,80,.5);border:1px solid rgba(100,200,255,.2);color:#80b8ff;font-family:'Exo 2',sans-serif;font-size:13px;cursor:pointer;">Cancelar</button>
+        <button onclick="saveEditUser()" style="padding:8px 16px;border-radius:8px;background:linear-gradient(135deg,#0066cc,#0099ff);border:none;color:#fff;font-family:'Exo 2',sans-serif;font-size:13px;font-weight:700;cursor:pointer;">✓ Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── BUBBLES ──
+(function(){
+  const c=document.getElementById('bubblesContainer');
+  for(let i=0;i<12;i++){
+    const b=document.createElement('div');b.className='bubble';
+    const sz=Math.random()*14+4;
+    b.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;animation-duration:${Math.random()*12+8}s;animation-delay:${Math.random()*-15}s;`;
+    c.appendChild(b);
+  }
+})();
+
+// ── BACKGROUND SWIMMING FISH ──
+(function(){
+  const FISH_TYPES=[
+    {color:'rgba(80,200,255,0.3)',scale:0.9,svg:`<svg width="80" height="40" viewBox="0 0 80 40" xmlns="http://www.w3.org/2000/svg"><ellipse cx="36" cy="20" rx="28" ry="11" fill="currentColor"/><path d="M62 20 Q78 8 76 20 Q78 32 62 20Z" fill="currentColor" opacity=".7"/><ellipse cx="16" cy="20" rx="5" ry="7" fill="currentColor" opacity=".5"/><circle cx="14" cy="19" r="2.5" fill="rgba(0,0,0,.5)"/><circle cx="13.2" cy="18.4" r=".8" fill="rgba(255,255,255,.7)"/></svg>`},
+    {color:'rgba(100,255,180,0.28)',scale:1.1,svg:`<svg width="100" height="32" viewBox="0 0 100 32" xmlns="http://www.w3.org/2000/svg"><ellipse cx="46" cy="16" rx="36" ry="8" fill="currentColor"/><path d="M78 16 Q98 4 96 16 Q98 28 78 16Z" fill="currentColor" opacity=".65"/><ellipse cx="18" cy="16" rx="6" ry="8" fill="currentColor" opacity=".4"/><circle cx="16" cy="15" r="3" fill="rgba(0,0,0,.5)"/><circle cx="15" cy="14.2" r="1" fill="rgba(255,255,255,.8)"/></svg>`},
+    {color:'rgba(180,120,255,0.25)',scale:0.75,svg:`<svg width="70" height="36" viewBox="0 0 70 36" xmlns="http://www.w3.org/2000/svg"><path d="M10 18 Q20 6 50 10 Q62 12 64 18 Q62 24 50 26 Q20 30 10 18Z" fill="currentColor"/><path d="M58 18 Q72 6 70 18 Q72 30 58 18Z" fill="currentColor" opacity=".6"/><circle cx="16" cy="17" r="3.5" fill="rgba(0,0,0,.5)"/><circle cx="15" cy="16" r="1.2" fill="rgba(255,255,255,.8)"/></svg>`},
+    {color:'rgba(255,200,80,0.28)',scale:0.6,svg:`<svg width="56" height="30" viewBox="0 0 56 30" xmlns="http://www.w3.org/2000/svg"><ellipse cx="26" cy="15" rx="20" ry="9" fill="currentColor"/><path d="M44 15 Q56 5 54 15 Q56 25 44 15Z" fill="currentColor" opacity=".7"/><circle cx="12" cy="14" r="3" fill="rgba(0,0,0,.45)"/><circle cx="11.2" cy="13.3" r=".9" fill="rgba(255,255,255,.8)"/></svg>`},
+    {color:'rgba(60,140,220,0.2)',scale:1.8,svg:`<svg width="120" height="50" viewBox="0 0 120 50" xmlns="http://www.w3.org/2000/svg"><ellipse cx="54" cy="25" rx="46" ry="16" fill="currentColor"/><path d="M94 25 Q118 8 116 25 Q118 42 94 25Z" fill="currentColor" opacity=".5"/><ellipse cx="20" cy="25" rx="10" ry="14" fill="currentColor" opacity=".4"/><circle cx="18" cy="23" r="5" fill="rgba(0,0,0,.4)"/><circle cx="16.5" cy="21.5" r="1.8" fill="rgba(255,255,255,.7)"/></svg>`},
+    {color:'rgba(255,140,100,0.28)',scale:0.85,svg:`<svg width="72" height="36" viewBox="0 0 72 36" xmlns="http://www.w3.org/2000/svg"><ellipse cx="32" cy="18" rx="25" ry="11" fill="currentColor"/><path d="M54 18 Q70 6 68 18 Q70 30 54 18Z" fill="currentColor" opacity=".65"/><circle cx="14" cy="17" r="3.5" fill="rgba(0,0,0,.45)"/><circle cx="13" cy="16" r="1.2" fill="rgba(255,255,255,.8)"/><line x1="26" y1="9" x2="26" y2="27" stroke="rgba(0,0,0,.15)" stroke-width="3"/><line x1="36" y1="8" x2="36" y2="28" stroke="rgba(0,0,0,.15)" stroke-width="3"/></svg>`},
+  ];
+  const c=document.getElementById('bubblesContainer');
+  for(let i=0;i<10;i++){
+    const t=FISH_TYPES[i%FISH_TYPES.length];
+    const rtl=Math.random()<.45;
+    const yPct=8+Math.random()*82;
+    const dur=20+Math.random()*26;
+    const delay=-(Math.random()*dur);
+    const wy1=(Math.random()-.5)*70;
+    const wy2=(Math.random()-.5)*100;
+    const wig=1.2+Math.random()*1.4;
+    const div=document.createElement('div');
+    div.className='bg-fish'+(rtl?' rtl':'');
+    div.style.cssText=`top:${yPct}%;color:${t.color};transform:scale(${t.scale});animation-duration:${dur}s;animation-delay:${delay}s;--wy1:${wy1}px;--wy2:${wy2}px;`;
+    div.innerHTML=t.svg;
+    div.querySelector('svg').style.animationDuration=wig+'s';
+    c.appendChild(div);
+  }
+})();
+
+// ═══════════ STORAGE HELPERS ═══════════
+const DB_KEY = 'fishdex_auth_db';
+
+function getDB() {
+  try { return JSON.parse(localStorage.getItem(DB_KEY)) || initDB(); }
+  catch(e) { return initDB(); }
+}
+
+function initDB() {
+  const db = {
+    users: [
+      {
+        id: 'admin',
+        username: 'admin',
+        password: btoa('admin123'),
+        firstName: 'Administrador',
+        lastName: '',
+        email: '',
+        role: 'admin',
+        createdAt: new Date().toISOString(),
+        fishData: {}
+      }
+    ],
+    codes: ['PESCA2024', 'FISHDEX', 'AMAZON'],
+    usedCodes: []
+  };
+  saveDB(db);
+  return db;
+}
+
+function saveDB(db) {
+  localStorage.setItem(DB_KEY, JSON.stringify(db));
+}
+
+// ═══════════ TAB SWITCHING ═══════════
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  const tabs=['login','register','admin'];
+  const idx=tabs.indexOf(tab);
+  if(idx>=0) document.querySelectorAll('.tab')[idx].classList.add('active');
+  const panel=document.getElementById(tab+'Panel');
+  if(panel) panel.classList.add('active');
+  if(tab==='admin') refreshAdminStats();
+  // Reset forgot steps when leaving
+  if(tab!=='forgot'){
+    const s1=document.getElementById('forgotStep1');
+    const s2=document.getElementById('forgotStep2');
+    const s3=document.getElementById('forgotStep3');
+    const fm=document.getElementById('forgotMsg');
+    if(s1){s1.style.display='';} if(s2){s2.style.display='none';} if(s3){s3.style.display='none';}
+    if(fm){fm.style.display='none';}
+    const fu=document.getElementById('forgotUser'); if(fu) fu.value='';
+    const fa=document.getElementById('forgotAnswer'); if(fa) fa.value='';
+    const fn=document.getElementById('forgotNewPass'); if(fn) fn.value='';
+    const fc=document.getElementById('forgotConfirmPass'); if(fc) fc.value='';
+  }
+}
+
+// ═══════════ LOGIN ═══════════
+function showMsg(id, type, text) {
+  const el=document.getElementById(id);
+  el.className='msg '+type;
+  el.textContent=text;
+  el.style.display='block';
+  setTimeout(()=>el.style.display='none', 4000);
+}
+
+function doLogin() {
+  const username=document.getElementById('loginUser').value.trim();
+  const password=document.getElementById('loginPass').value;
+  const remember=document.getElementById('rememberMe').checked;
+  if(!username||!password){showMsg('loginMsg','error','Completa todos los campos.');return;}
+  const db=getDB();
+  const user=db.users.find(u=>u.username.toLowerCase()===username.toLowerCase()&&u.password===btoa(password));
+  if(!user){showMsg('loginMsg','error','Usuario o contraseña incorrectos.');return;}
+  const userData=JSON.stringify({id:user.id,username:user.username,firstName:user.firstName,lastName:user.lastName,role:user.role});
+  // Save to sessionStorage always (tab-level session)
+  sessionStorage.setItem('fishdex_user', userData);
+  // Save to localStorage if "remember me" is checked
+  if(remember){
+    localStorage.setItem('fishdex_remembered_user', userData);
+    localStorage.setItem('fishdex_remembered_username', username);
+  } else {
+    localStorage.removeItem('fishdex_remembered_user');
+    localStorage.removeItem('fishdex_remembered_username');
+  }
+  if(user.role==='admin'){
+    showMsg('loginMsg','success','¡Bienvenido Admin '+user.firstName+'! Cargando acuario...');
+    setTimeout(()=>window.location.href='FishDex_Peru.html',900);
+  } else {
+    showMsg('loginMsg','success','¡Bienvenido '+user.firstName+'! Cargando acuario...');
+    setTimeout(()=>window.location.href='FishDex_Peru.html',900);
+  }
+}
+
+// ═══════════ REGISTER ═══════════
+function doRegister() {
+  const first=document.getElementById('regFirst').value.trim();
+  const last=document.getElementById('regLast').value.trim();
+  const username=document.getElementById('regUser').value.trim();
+  const email=document.getElementById('regEmail').value.trim();
+  const pass=document.getElementById('regPass').value;
+  const code=document.getElementById('regCode').value.trim().toUpperCase();
+
+  const secQuestion=document.getElementById('regSecQuestion').value;
+  const secAnswer=document.getElementById('regSecAnswer').value.trim();
+
+  if(!first||!username||!pass){showMsg('registerMsg','error','Nombre, usuario y contraseña son obligatorios.');return;}
+  if(pass.length<4){showMsg('registerMsg','error','La contraseña debe tener al menos 4 caracteres.');return;}
+  if(!secQuestion||!secAnswer){showMsg('registerMsg','error','Elige una pregunta de seguridad y escribe tu respuesta.');return;}
+
+  const db=getDB();
+
+  // Check code
+  if(!db.codes.includes(code)){showMsg('registerMsg','error','Código de acceso inválido. Pídelo al administrador.');return;}
+  if(db.usedCodes&&db.usedCodes.includes(code+'_'+username)){showMsg('registerMsg','error','Este código ya fue usado.');return;}
+
+  // Check username taken
+  if(db.users.find(u=>u.username.toLowerCase()===username.toLowerCase())){showMsg('registerMsg','error','Ese nombre de usuario ya existe.');return;}
+
+  const newUser={
+    id:'u_'+Date.now(),
+    username,password:btoa(pass),
+    firstName:first,lastName:last,email,
+    region:document.getElementById('regRegion').value||'',
+    secQuestion: secQuestion,
+    secAnswer: btoa(secAnswer.toLowerCase().trim()),
+    role:'user',
+    createdAt:new Date().toISOString(),
+    fishData:{}
+  };
+  db.users.push(newUser);
+  if(!db.usedCodes)db.usedCodes=[];
+  db.usedCodes.push(code+'_'+username);
+  saveDB(db);
+  showMsg('registerMsg','success','¡Cuenta creada! Ya puedes iniciar sesión.');
+  setTimeout(()=>{
+    document.getElementById('loginUser').value=username;
+    switchTab('login');
+  },1200);
+}
+
+// ═══════════ FORGOT PASSWORD ═══════════
+let _forgotUserId = null;
+
+function forgotStep1() {
+  const username = document.getElementById('forgotUser').value.trim();
+  if(!username){showMsg('forgotMsg','error','Ingresa tu nombre de usuario.');return;}
+  const db = getDB();
+  const user = db.users.find(u=>u.username.toLowerCase()===username.toLowerCase());
+  if(!user){showMsg('forgotMsg','error','No existe ningún usuario con ese nombre.');return;}
+  if(!user.secQuestion||!user.secAnswer){
+    showMsg('forgotMsg','error','Esta cuenta no tiene pregunta de seguridad configurada. Contacta al administrador.');return;
+  }
+  _forgotUserId = user.id;
+  document.getElementById('forgotQuestion').textContent = user.secQuestion;
+  document.getElementById('forgotStep1').style.display = 'none';
+  document.getElementById('forgotStep2').style.display = '';
+  document.getElementById('forgotAnswer').focus();
+}
+
+function forgotStep2() {
+  const answer = document.getElementById('forgotAnswer').value.trim().toLowerCase();
+  if(!answer){showMsg('forgotMsg','error','Escribe tu respuesta.');return;}
+  const db = getDB();
+  const user = db.users.find(u=>u.id===_forgotUserId);
+  if(!user){showMsg('forgotMsg','error','Error inesperado. Intenta de nuevo.');return;}
+  // Compare answer (stored as btoa of lowercase)
+  let correct = false;
+  try { correct = atob(user.secAnswer) === answer; } catch(e){}
+  if(!correct){showMsg('forgotMsg','error','Respuesta incorrecta. Inténtalo de nuevo.');return;}
+  document.getElementById('forgotStep2').style.display = 'none';
+  document.getElementById('forgotStep3').style.display = '';
+  document.getElementById('forgotNewPass').focus();
+}
+
+function forgotStep3() {
+  const newPass = document.getElementById('forgotNewPass').value;
+  const confirm = document.getElementById('forgotConfirmPass').value;
+  if(!newPass||newPass.length<4){showMsg('forgotMsg','error','La contraseña debe tener al menos 4 caracteres.');return;}
+  if(newPass!==confirm){showMsg('forgotMsg','error','Las contraseñas no coinciden.');return;}
+  const db = getDB();
+  const user = db.users.find(u=>u.id===_forgotUserId);
+  if(!user){showMsg('forgotMsg','error','Error inesperado. Intenta de nuevo.');return;}
+  user.password = btoa(newPass);
+  saveDB(db);
+  _forgotUserId = null;
+  showMsg('forgotMsg','success','Contraseña actualizada correctamente.');
+  setTimeout(()=>{
+    document.getElementById('loginUser').value = user.username;
+    switchTab('login');
+    showMsg('loginMsg','success','Contraseña cambiada. Ya puedes iniciar sesión.');
+  }, 1500);
+}
+
+// ═══════════ ADMIN ═══════════
+function showAdminTab(){
+  document.getElementById('adminTab').style.display='';
+}
+
+function refreshAdminStats(){
+  const db=getDB();
+  document.getElementById('statUsers').textContent=db.users.length;
+  let totalCatches=0;
+  db.users.forEach(u=>{if(u.fishData&&u.fishData.caught)totalCatches+=Object.keys(u.fishData.caught).length;});
+  // Also count from standalone fishdex state
+  document.getElementById('statCatches').textContent=totalCatches;
+  document.getElementById('statCodes').textContent=(db.codes||[]).length;
+  renderCodesList();
+  renderUserList();
+}
+
+function renderCodesList(){
+  const db=getDB();
+  const el=document.getElementById('codesList');
+  if(!db.codes||!db.codes.length){el.innerHTML='<div style="font-size:12px;color:rgba(100,200,255,.4);">Sin códigos activos.</div>';return;}
+  el.innerHTML=db.codes.map(c=>{
+    const uses=(db.usedCodes||[]).filter(u=>u.startsWith(c+'_')).length;
+    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:rgba(0,20,55,.5);border:1px solid rgba(100,200,255,.12);border-radius:7px;margin-bottom:6px;">
+      <span style="font-family:monospace;font-size:14px;font-weight:700;color:#60ddff;letter-spacing:2px;">${c}</span>
+      <span style="font-size:11px;color:rgba(100,180,255,.5);">${uses} uso${uses!==1?'s':''}</span>
+      <button onclick="deleteCode('${c}')" style="background:rgba(120,0,0,.3);border:1px solid rgba(255,80,80,.3);color:#ff9090;padding:2px 8px;border-radius:5px;font-size:11px;cursor:pointer;font-family:'Exo 2',sans-serif;">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function addCode(){
+  const val=document.getElementById('newCodeInput').value.trim().toUpperCase();
+  if(!val){alert('Escribe un código.');return;}
+  const db=getDB();
+  if(!db.codes)db.codes=[];
+  if(db.codes.includes(val)){alert('Ese código ya existe.');return;}
+  db.codes.push(val);
+  saveDB(db);
+  document.getElementById('newCodeInput').value='';
+  refreshAdminStats();
+}
+
+function deleteCode(code){
+  if(!confirm('¿Eliminar código "'+code+'"?'))return;
+  const db=getDB();
+  db.codes=db.codes.filter(c=>c!==code);
+  saveDB(db);
+  refreshAdminStats();
+}
+
+function renderUserList(){
+  const db=getDB();
+  const q=(document.getElementById('userSearch').value||'').toLowerCase();
+  const el=document.getElementById('userList');
+  let users=db.users;
+  if(q)users=users.filter(u=>u.username.toLowerCase().includes(q)||u.firstName.toLowerCase().includes(q)||u.lastName.toLowerCase().includes(q));
+  if(!users.length){el.innerHTML='<div style="font-size:12px;color:rgba(100,200,255,.4);padding:8px;">Sin usuarios.</div>';return;}
+  el.innerHTML=users.map(u=>{
+    const initials=(u.firstName[0]||'?')+(u.lastName?u.lastName[0]:'');
+    const catchCount=u.fishData&&u.fishData.caught?Object.keys(u.fishData.caught).length:0;
+    const joined=u.createdAt?new Date(u.createdAt).toLocaleDateString('es-PE'):'—';
+    return `<div class="user-row">
+      <div class="user-avatar">${initials.toUpperCase()}</div>
+      <div class="user-info">
+        <div class="user-name">${u.firstName} ${u.lastName} <span class="${u.role==='admin'?'role-admin':'role-user'}">${u.role==='admin'?'ADMIN':'USER'}</span></div>
+        <div class="user-meta">@${u.username}${u.region?' · 📍 '+u.region:''} · ${catchCount} peces · desde ${joined}</div>
+      </div>
+      <div class="user-actions">
+        <button class="user-btn edit" onclick="openEditUser('${u.id}')">✏️</button>
+        <button class="user-btn reset" onclick="resetUserData('${u.id}')">🔄</button>
+        ${u.id!=='admin'?`<button class="user-btn del" onclick="deleteUser('${u.id}')">🗑</button>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openEditUser(id){
+  const db=getDB();
+  const u=db.users.find(u=>u.id===id);if(!u)return;
+  document.getElementById('euId').value=id;
+  document.getElementById('euFirst').value=u.firstName;
+  document.getElementById('euLast').value=u.lastName||'';
+  document.getElementById('euUser').value=u.username;
+  document.getElementById('euEmail').value=u.email||'';
+  document.getElementById('euRegion').value=u.region||'';
+  document.getElementById('euPass').value='';
+  document.getElementById('euRole').value=u.role||'user';
+  document.getElementById('editUserOverlay').style.display='flex';
+}
+
+function closeEditUser(){document.getElementById('editUserOverlay').style.display='none';}
+
+function saveEditUser(){
+  const id=document.getElementById('euId').value;
+  const db=getDB();
+  const u=db.users.find(u=>u.id===id);if(!u)return;
+  u.firstName=document.getElementById('euFirst').value.trim()||u.firstName;
+  u.lastName=document.getElementById('euLast').value.trim();
+  const newUser=document.getElementById('euUser').value.trim();
+  if(newUser&&newUser!==u.username){
+    if(db.users.find(x=>x.id!==id&&x.username.toLowerCase()===newUser.toLowerCase())){alert('Ese usuario ya existe.');return;}
+    u.username=newUser;
+  }
+  u.email=document.getElementById('euEmail').value.trim();
+  u.region=document.getElementById('euRegion').value||'';
+  const newPass=document.getElementById('euPass').value;
+  if(newPass.length>=4)u.password=btoa(newPass);
+  u.role=document.getElementById('euRole').value;
+  saveDB(db);closeEditUser();renderUserList();
+}
+
+function deleteUser(id){
+  if(!confirm('¿Eliminar este usuario y todos sus datos?'))return;
+  const db=getDB();
+  db.users=db.users.filter(u=>u.id!==id);
+  saveDB(db);refreshAdminStats();
+}
+
+function resetUserData(id){
+  if(!confirm('¿Reiniciar todos los peces capturados de este usuario?'))return;
+  const db=getDB();
+  const u=db.users.find(u=>u.id===id);if(!u)return;
+  u.fishData={};saveDB(db);refreshAdminStats();
+}
+
+function adminLogout(){
+  sessionStorage.removeItem('fishdex_user');
+  localStorage.removeItem('fishdex_remembered_user');
+  localStorage.removeItem('fishdex_remembered_username');
+  document.getElementById('adminTab').style.display='none';
+  switchTab('login');
+}
+
+function updateRememberToggle(){
+  const checked=document.getElementById('rememberMe').checked;
+  const track=document.getElementById('rememberTrack');
+  const thumb=document.getElementById('rememberThumb');
+  if(checked){
+    track.style.background='rgba(0,120,200,0.7)';
+    track.style.borderColor='rgba(0,200,255,0.5)';
+    thumb.style.left='19px';
+    thumb.style.background='rgba(0,220,255,0.95)';
+    thumb.style.boxShadow='0 0 6px rgba(0,200,255,0.6)';
+  } else {
+    track.style.background='rgba(0,40,80,0.7)';
+    track.style.borderColor='rgba(100,200,255,0.25)';
+    thumb.style.left='3px';
+    thumb.style.background='rgba(100,180,255,0.5)';
+    thumb.style.boxShadow='none';
+  }
+}
+
+// ═══════════ INIT ═══════════
+window.addEventListener('load',()=>{
+  getDB(); // ensure DB initialized
+
+  // Check sessionStorage first (current tab session)
+  const sess=sessionStorage.getItem('fishdex_user');
+  if(sess){
+    try{
+      const u=JSON.parse(sess);
+      if(u.role==='admin' && new URLSearchParams(window.location.search).get('admin')==='1'){
+        showAdminTab(); switchTab('admin'); return;
+      }
+      if(u.role==='admin'){showAdminTab();}
+      else{window.location.href='FishDex_Peru.html'; return;}
+    }catch(e){sessionStorage.removeItem('fishdex_user');}
+  }
+
+  // Check localStorage for remembered session
+  const remembered=localStorage.getItem('fishdex_remembered_user');
+  if(remembered){
+    try{
+      const u=JSON.parse(remembered);
+      // Verify user still exists in DB
+      const db=getDB();
+      const stillExists=db.users&&db.users.find(dbU=>dbU.id===u.id);
+      if(stillExists){
+        // Restore to sessionStorage and redirect
+        sessionStorage.setItem('fishdex_user', remembered);
+        if(u.role==='admin' && new URLSearchParams(window.location.search).get('admin')==='1'){
+          showAdminTab(); switchTab('admin'); return;
+        }
+        window.location.href='FishDex_Peru.html';
+        return;
+      } else {
+        // User no longer exists, clear remembered session
+        localStorage.removeItem('fishdex_remembered_user');
+      }
+    }catch(e){localStorage.removeItem('fishdex_remembered_user');}
+  }
+
+  // Pre-fill username if we have a remembered username stored
+  const rememberedUser=localStorage.getItem('fishdex_remembered_username');
+  if(rememberedUser){
+    document.getElementById('loginUser').value=rememberedUser;
+    document.getElementById('rememberMe').checked=true;
+    updateRememberToggle();
+    document.getElementById('loginPass').focus();
+  }
+
+  document.getElementById('loginPass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+});
+</script>
+</body>
+</html>

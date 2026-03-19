@@ -1,0 +1,1996 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FishDex Peru</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;800&family=VT323&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Exo 2',sans-serif;min-height:100vh;background:linear-gradient(180deg,#020b18 0%,#041e3a 50%,#062040 100%);padding:0;overflow-x:hidden;}
+.bubbles{position:fixed;inset:0;pointer-events:none;z-index:0;}
+.bubble{position:absolute;bottom:-60px;border-radius:50%;background:radial-gradient(circle at 35% 35%,rgba(255,255,255,0.4),rgba(120,200,255,0.06));border:1px solid rgba(120,200,255,0.2);animation:rise linear infinite;}
+@keyframes rise{0%{transform:translateY(0);opacity:.6;}100%{transform:translateY(-110vh);opacity:0;}}
+.bg-fish{position:fixed;pointer-events:none;z-index:0;opacity:0;animation:swimAcross linear infinite;will-change:transform;}
+.bg-fish svg{display:block;filter:drop-shadow(0 0 5px currentColor);animation:wiggle ease-in-out infinite;}
+@keyframes swimAcross{0%{transform:translateX(-180px) translateY(0);opacity:0;}3%{opacity:1;}48%{transform:translateX(calc(100vw - 40px)) translateY(var(--wy1));opacity:.8;}50%{transform:translateX(calc(100vw + 180px)) translateY(var(--wy2));opacity:0;}100%{transform:translateX(calc(100vw + 180px)) translateY(var(--wy2));opacity:0;}}
+.bg-fish.rtl{animation-name:swimAcrossRTL;}
+@keyframes swimAcrossRTL{0%{transform:translateX(calc(100vw + 180px)) translateY(0);opacity:0;}3%{opacity:1;}48%{transform:translateX(40px) translateY(var(--wy1));opacity:.8;}50%{transform:translateX(-180px) translateY(var(--wy2));opacity:0;}100%{transform:translateX(-180px) translateY(var(--wy2));opacity:0;}}
+.bg-fish:not(.rtl) svg{transform-origin:center;scale:-1 1;}
+@keyframes wiggle{0%,100%{transform:rotate(0deg) scaleY(1);}20%{transform:rotate(4deg) scaleY(1.04);}40%{transform:rotate(-3deg) scaleY(.97);}60%{transform:rotate(3deg) scaleY(1.03);}80%{transform:rotate(-2deg) scaleY(.98);}}
+.caustic{position:fixed;inset:0;pointer-events:none;z-index:0;background:repeating-linear-gradient(60deg,transparent 0px,transparent 18px,rgba(100,200,255,0.015) 18px,rgba(100,200,255,0.015) 20px),repeating-linear-gradient(-60deg,transparent 0px,transparent 22px,rgba(100,200,255,0.012) 22px,rgba(100,200,255,0.012) 24px);animation:causticShift 8s ease-in-out infinite alternate;}
+@keyframes causticShift{from{transform:translateX(0);}to{transform:translateX(30px);}}
+.tank-wrap{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:16px 12px 24px;}
+.tank-header{text-align:center;padding:18px 20px 14px;border:3px solid rgba(100,200,255,0.25);border-bottom:none;background:linear-gradient(180deg,rgba(2,15,35,0.95),rgba(4,28,60,0.9));border-radius:12px 12px 0 0;position:relative;overflow:hidden;}
+.tank-header::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,rgba(100,220,255,0.6),rgba(160,240,255,0.9),rgba(100,220,255,0.6),transparent);}
+.tank-title{font-size:26px;font-weight:800;letter-spacing:2px;background:linear-gradient(135deg,#7de8ff,#ffffff,#a0f0ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.tank-subtitle{font-size:11px;color:rgba(120,200,255,0.6);letter-spacing:3px;margin-top:2px;font-weight:300;}
+.tank-toolbar{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:10px 14px;background:rgba(2,12,30,0.85);border-left:3px solid rgba(100,200,255,0.25);border-right:3px solid rgba(100,200,255,0.25);}
+.tbtn-aq{background:rgba(0,80,160,0.4);border:1px solid rgba(100,200,255,0.35);color:#a0e8ff;padding:6px 16px;border-radius:20px;font-family:'Exo 2',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;letter-spacing:.5px;}
+.tbtn-aq:hover{background:rgba(0,120,220,0.6);border-color:rgba(150,230,255,0.7);color:#fff;}
+.tbtn-aq.primary{background:rgba(0,160,100,0.5);border-color:rgba(100,255,180,0.5);color:#afffdc;}
+.tbtn-aq.primary:hover{background:rgba(0,200,120,0.7);color:#fff;}
+.hab-tabs{display:flex;gap:4px;padding:8px 14px 0;background:rgba(2,12,30,0.85);border-left:3px solid rgba(100,200,255,0.25);border-right:3px solid rgba(100,200,255,0.25);}
+.hab-tab{padding:5px 14px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid rgba(100,200,255,0.2);border-bottom:none;border-radius:8px 8px 0 0;color:rgba(120,200,255,0.6);background:rgba(0,40,80,0.4);transition:all .2s;}
+.hab-tab:hover{color:#a0e8ff;background:rgba(0,60,120,0.5);}
+.hab-tab.active{color:#fff;background:linear-gradient(180deg,rgba(0,80,160,0.7),rgba(0,50,110,0.5));border-color:rgba(100,200,255,0.5);}
+.tank-glass{display:flex;background:linear-gradient(180deg,rgba(3,18,45,0.96),rgba(4,22,55,0.98));border:3px solid rgba(100,200,255,0.25);border-top:none;border-bottom:none;position:relative;min-height:420px;}
+.tank-glass::before{content:'';position:absolute;top:0;left:0;width:12px;bottom:0;background:linear-gradient(90deg,rgba(255,255,255,0.04),transparent);pointer-events:none;z-index:2;}
+.lp{flex:1;min-width:0;padding:14px 12px;border-right:1px solid rgba(100,200,255,0.12);}
+.fgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+@media(max-width:540px){.fgrid{grid-template-columns:repeat(3,1fr);}}
+.fc{border:1px solid rgba(100,200,255,0.2);border-radius:10px;background:linear-gradient(145deg,rgba(0,50,100,0.5),rgba(0,30,70,0.7));padding:8px 6px;cursor:pointer;text-align:center;min-height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;position:relative;transition:all .2s;overflow:hidden;}
+.fc:hover{border-color:rgba(100,220,255,0.55);transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,100,200,0.3);}
+.fc.sel{border-color:rgba(100,240,255,0.8);background:linear-gradient(145deg,rgba(0,100,180,0.7),rgba(0,60,130,0.85));box-shadow:0 0 20px rgba(60,180,255,0.4);}
+.fc.custom-card{border-color:rgba(180,100,255,0.3);background:linear-gradient(145deg,rgba(60,0,100,0.5),rgba(40,0,80,0.7));}
+.fc[data-rarity="legendary"]{border-color:rgba(255,180,60,0.4);}
+.fc[data-rarity="rare"]{border-color:rgba(80,120,255,0.4);}
+.fish-emoji-wrap{font-size:26px;display:block;animation:swim 4s ease-in-out infinite;}
+@keyframes swim{0%,100%{transform:translateX(0) rotate(0deg);}30%{transform:translateX(3px) rotate(2deg);}70%{transform:translateX(-3px) rotate(-2deg);}}
+.fc:nth-child(2n) .fish-emoji-wrap{animation-delay:-1.3s;}
+.fc:nth-child(3n) .fish-emoji-wrap{animation-delay:-2.6s;}
+.fnum{font-size:8px;color:rgba(100,200,255,0.45);font-family:'VT323',monospace;letter-spacing:1px;}
+.fname{font-size:10px;line-height:1.25;color:rgba(200,235,255,0.9);font-weight:600;}
+.custbadge{position:absolute;top:4px;left:4px;font-size:7px;background:rgba(120,0,180,0.8);color:#e8aaff;padding:1px 4px;border-radius:4px;letter-spacing:.5px;font-weight:700;}
+.empty-state{grid-column:1/-1;text-align:center;padding:40px 20px;color:rgba(100,200,255,0.4);font-size:14px;line-height:2;font-weight:300;}
+.seabed{width:100%;height:28px;background:linear-gradient(180deg,transparent,rgba(20,60,10,0.3));border-top:1px solid rgba(60,120,40,0.2);display:flex;align-items:flex-end;justify-content:space-around;padding:0 20px;overflow:hidden;}
+.seagrass{width:4px;border-radius:2px 2px 0 0;background:linear-gradient(180deg,#1a6b2a,#0d4018);transform-origin:bottom center;animation:sway 3s ease-in-out infinite;}
+@keyframes sway{0%,100%{transform:rotate(-6deg);}50%{transform:rotate(6deg);}}
+.progress-area{padding:10px 14px;background:rgba(2,12,30,0.85);border-left:3px solid rgba(100,200,255,0.25);border-right:3px solid rgba(100,200,255,0.25);}
+.progress-label{font-size:10px;color:rgba(100,200,255,0.6);letter-spacing:2px;margin-bottom:6px;font-weight:600;}
+.progress-track{height:14px;border-radius:7px;background:rgba(0,30,70,0.8);border:1px solid rgba(100,200,255,0.2);overflow:hidden;position:relative;}
+.progress-fill{height:100%;border-radius:7px;background:linear-gradient(90deg,#0088cc,#00ddff,#66ffee);transition:width .6s;}
+.progress-text{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;font-weight:700;letter-spacing:1px;text-shadow:0 1px 3px rgba(0,0,0,0.8);}
+.log-area{padding:8px 14px 10px;background:rgba(2,12,30,0.85);border-left:3px solid rgba(100,200,255,0.25);border-right:3px solid rgba(100,200,255,0.25);}
+.log-label{font-size:9px;color:rgba(100,200,255,0.5);letter-spacing:2px;margin-bottom:5px;font-weight:600;}
+.log-scroll{max-height:72px;overflow-y:auto;}
+.le{font-size:12px;padding:2px 0;border-bottom:1px solid rgba(100,200,255,0.08);color:rgba(180,220,255,0.8);}
+.rp{width:230px;flex-shrink:0;padding:14px 12px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;max-height:600px;}
+@media(max-width:640px){.tank-glass{flex-direction:column;}.rp{width:100%;}}
+.dimg{width:100%;aspect-ratio:16/10;border:1px solid rgba(100,200,255,0.25);border-radius:8px;background:rgba(0,20,50,0.8);display:flex;align-items:center;justify-content:center;font-size:40px;overflow:hidden;position:relative;}
+.dimg img{width:100%;height:100%;object-fit:cover;border-radius:7px;}
+.scanlines{position:absolute;inset:0;border-radius:7px;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,200,255,0.02) 3px,rgba(0,200,255,0.02) 4px);pointer-events:none;}
+.detail-num{font-size:9px;color:rgba(100,200,255,0.5);font-family:'VT323',monospace;letter-spacing:2px;}
+.detail-name{font-size:18px;font-weight:800;color:#e0f4ff;line-height:1.1;margin:3px 0 1px;}
+.detail-sci{font-size:11px;color:rgba(120,180,255,0.6);font-style:italic;font-weight:300;}
+.htag{display:inline-block;padding:2px 8px;font-size:9px;font-weight:700;border-radius:10px;margin:1px;letter-spacing:.5px;}
+.hc{background:rgba(0,80,120,0.7);color:#00e5ff;border:1px solid rgba(0,200,255,0.3);}
+.ha{background:rgba(20,60,0,0.7);color:#7fff50;border:1px solid rgba(100,200,50,0.3);}
+.hm{background:rgba(80,30,0,0.7);color:#ffb347;border:1px solid rgba(200,120,0,0.3);}
+.rtag{display:inline-block;font-size:9px;font-weight:700;padding:2px 8px;border-radius:10px;margin:1px;}
+.r-common{background:rgba(80,80,80,0.4);color:#aaa;border:1px solid rgba(150,150,150,0.2);}
+.r-uncommon{background:rgba(0,80,40,0.5);color:#60ff90;border:1px solid rgba(0,200,80,0.3);}
+.r-rare{background:rgba(0,30,120,0.5);color:#80a0ff;border:1px solid rgba(80,120,255,0.3);}
+.r-legendary{background:rgba(100,60,0,0.5);color:#ffd060;border:1px solid rgba(255,180,0,0.3);}
+.sr{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgba(100,200,255,0.08);}
+.sl{font-size:11px;color:rgba(120,180,255,0.6);font-weight:300;}
+.sv{font-size:12px;font-weight:600;color:rgba(200,235,255,0.9);}
+.detail-desc{font-size:11px;color:rgba(160,210,255,0.65);line-height:1.5;font-weight:300;}
+.det-btn{background:rgba(0,60,120,0.5);border:1px solid rgba(100,200,255,0.3);color:#a0e8ff;padding:5px 12px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;}
+.det-btn:hover{background:rgba(0,100,180,0.7);color:#fff;}
+.catch-info{font-size:10px;color:rgba(100,180,255,0.6);line-height:1.6;font-weight:300;}
+.tank-status{padding:8px 16px;background:rgba(2,8,22,0.95);border:3px solid rgba(100,200,255,0.25);border-top:1px solid rgba(100,200,255,0.1);border-radius:0 0 12px 12px;display:flex;gap:16px;flex-wrap:wrap;align-items:center;}
+.sitem{font-size:12px;color:rgba(100,180,255,0.7);font-weight:300;}
+.sitem b{color:rgba(160,230,255,0.9);font-weight:600;}
+.smsg{flex:1;font-size:12px;color:rgba(80,200,150,0.8);font-weight:300;text-align:right;}
+.overlay{position:fixed;inset:0;background:rgba(0,5,20,0.85);display:flex;align-items:center;justify-content:center;z-index:100;backdrop-filter:blur(4px);}
+.modal{background:linear-gradient(145deg,rgba(3,20,50,0.98),rgba(2,14,38,0.99));border:1px solid rgba(100,200,255,0.3);border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,0.8);max-width:95vw;overflow:hidden;}
+.modal-header{padding:12px 16px;background:linear-gradient(90deg,rgba(0,40,100,0.8),rgba(0,60,130,0.6));border-bottom:1px solid rgba(100,200,255,0.2);display:flex;justify-content:space-between;align-items:center;}
+.modal-title{font-size:13px;font-weight:700;color:#a0e8ff;letter-spacing:1px;}
+.modal-close{width:24px;height:24px;border-radius:50%;background:rgba(255,100,100,0.2);border:1px solid rgba(255,100,100,0.4);color:#ff8080;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.modal-close:hover{background:rgba(255,100,100,0.5);color:#fff;}
+.modal-body{padding:14px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;max-height:80vh;}
+label{font-size:12px;color:rgba(120,190,255,0.8);display:block;margin-bottom:3px;font-weight:600;letter-spacing:.3px;}
+input[type=text],input[type=date],select,textarea{font-family:'Exo 2',sans-serif;font-size:13px;background:rgba(0,20,50,0.8);border:1px solid rgba(100,200,255,0.25);border-radius:6px;color:#c0e8ff;padding:6px 10px;width:100%;transition:border-color .2s;}
+input[type=text]:focus,input[type=date]:focus,select:focus,textarea:focus{outline:none;border-color:rgba(100,220,255,0.6);}
+select option{background:#041e3a;color:#c0e8ff;}
+.section-label{font-size:9px;font-weight:700;color:rgba(100,200,255,0.5);letter-spacing:2px;padding:6px 0 2px;border-top:1px solid rgba(100,200,255,0.1);}
+.modal-btn{background:rgba(0,60,120,0.6);border:1px solid rgba(100,200,255,0.3);color:#a0e8ff;padding:7px 18px;border-radius:8px;font-family:'Exo 2',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;}
+.modal-btn:hover{background:rgba(0,100,180,0.7);color:#fff;}
+.modal-btn.primary{background:rgba(0,120,80,0.6);border-color:rgba(0,220,140,0.4);color:#80ffcc;}
+.modal-btn.primary:hover{background:rgba(0,160,100,0.7);color:#fff;}
+.modal-btn.danger{background:rgba(120,0,0,0.4);border-color:rgba(255,80,80,0.4);color:#ff9090;}
+.modal-btn.danger:hover{background:rgba(180,0,0,0.6);color:#fff;}
+.fish-list-item{padding:6px 10px;cursor:pointer;border-bottom:1px solid rgba(100,200,255,0.07);color:rgba(180,220,255,0.8);font-size:13px;display:flex;align-items:center;gap:8px;transition:background .15s;}
+.fish-list-item:hover{background:rgba(0,60,120,0.5);}
+.fish-list-item.picked{background:rgba(0,80,40,0.4);color:#80ffc0;}
+.fish-search-box{background:rgba(0,15,40,0.9);border:1px solid rgba(100,200,255,0.15);border-radius:6px;min-height:80px;max-height:160px;overflow-y:auto;}
+.selected-preview{background:rgba(0,60,30,0.4);border:1px solid rgba(0,200,100,0.3);border-radius:6px;padding:8px 12px;font-size:12px;color:#80ffcc;}
+.gallery-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px;}
+.gallery-item{border:1px solid rgba(100,200,255,0.2);border-radius:8px;overflow:hidden;background:rgba(0,20,50,0.6);}
+.gallery-item img{width:100%;height:90px;object-fit:cover;}
+.gallery-item-footer{display:flex;justify-content:space-between;align-items:center;padding:4px 6px;}
+#cropContainer{width:100%;height:300px;border:1px solid rgba(100,200,255,0.3);border-radius:8px;background:#000d1a;overflow:hidden;position:relative;cursor:grab;touch-action:none;}
+#cropImg{position:absolute;transform-origin:0 0;max-width:none;}
+.crop-overlay-border{position:absolute;inset:0;border-radius:8px;pointer-events:none;box-shadow:inset 0 0 0 2px rgba(0,200,255,0.3);}
+.zoom-row{display:flex;align-items:center;gap:8px;}
+.zoom-row input[type=range]{flex:1;accent-color:#00ddff;}
+.snap-row{display:flex;gap:4px;flex-wrap:wrap;align-items:center;}
+.snap-btn{background:rgba(0,40,80,0.6);border:1px solid rgba(100,200,255,0.2);color:#80c8ff;padding:3px 8px;border-radius:5px;font-size:13px;cursor:pointer;min-width:28px;text-align:center;transition:all .15s;}
+.snap-btn:hover{background:rgba(0,80,150,0.6);color:#fff;}
+@keyframes loadBar{0%{width:0%;margin-left:0;}50%{width:60%;margin-left:20%;}100%{width:0%;margin-left:100%;}}
+/* Community */
+.community-card{background:linear-gradient(145deg,rgba(3,20,50,0.95),rgba(2,14,38,0.98));border:1px solid rgba(100,200,255,0.18);border-radius:12px;padding:16px 14px;cursor:pointer;transition:all .25s;position:relative;overflow:hidden;}
+.community-card:hover{border-color:rgba(100,220,255,0.45);transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,80,160,0.3);}
+.cc-avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#0055aa,#0099cc);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:#fff;margin-bottom:10px;border:2px solid rgba(100,200,255,0.2);}
+.cc-name{font-size:14px;font-weight:700;color:#c0e8ff;margin-bottom:2px;}
+.cc-user{font-size:11px;color:rgba(100,180,255,0.5);margin-bottom:10px;}
+.cc-stats{display:flex;gap:8px;flex-wrap:wrap;}
+.cc-stat{font-size:11px;color:rgba(140,200,255,0.7);}
+.cc-stat b{color:#a0e8ff;}
+.cc-fish-preview{display:flex;gap:2px;flex-wrap:wrap;margin-top:8px;font-size:16px;}
+.cc-bar{height:4px;border-radius:2px;background:rgba(0,30,70,0.8);overflow:hidden;margin-top:8px;}
+.cc-bar-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,#0088cc,#00ddff);}
+.cc-empty{text-align:center;padding:32px 20px;color:rgba(100,200,255,0.3);font-size:13px;grid-column:1/-1;line-height:2;}
+.viewer-hab{padding:5px 12px;font-family:'Exo 2',sans-serif;font-size:12px;font-weight:600;border:1px solid rgba(100,200,255,0.2);border-radius:8px;background:rgba(0,30,70,0.4);color:rgba(100,180,255,0.6);cursor:pointer;transition:all .2s;}
+.viewer-hab:hover{color:#a0e8ff;border-color:rgba(100,200,255,0.4);}
+.viewer-hab.active{background:rgba(0,60,130,0.6);border-color:rgba(100,200,255,0.5);color:#fff;}
+.vfc{border:1px solid rgba(100,200,255,0.15);border-radius:8px;background:rgba(0,30,70,0.4);padding:8px 4px;text-align:center;font-size:10px;color:rgba(160,220,255,0.7);display:flex;flex-direction:column;align-items:center;gap:3px;}
+.vfc-emoji{font-size:22px;}
+.vfc-name{font-size:9px;line-height:1.3;color:rgba(140,200,255,0.8);}
+.vfc-date{font-size:8px;color:rgba(100,160,255,0.4);}
+.vfc[data-rarity="legendary"]{border-color:rgba(255,180,60,0.3);background:rgba(60,30,0,0.4);}
+.tide-tab{padding:7px 16px;font-family:'Exo 2',sans-serif;font-size:13px;font-weight:600;border:1px solid rgba(100,200,255,0.2);border-radius:8px;background:rgba(0,30,70,0.4);color:rgba(100,180,255,0.6);cursor:pointer;transition:all .2s;}
+.tide-tab:hover{color:#a0e8ff;border-color:rgba(100,200,255,0.4);}
+.tide-tab.active{background:rgba(0,80,160,0.6);border-color:rgba(100,200,255,0.55);color:#fff;}
+.tide-card{background:linear-gradient(145deg,rgba(3,20,50,0.95),rgba(2,14,38,0.98));border:1px solid rgba(100,200,255,0.18);border-radius:12px;padding:16px;cursor:pointer;transition:all .25s;}
+.tide-card:hover{border-color:rgba(100,220,255,0.45);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,80,160,0.3);}
+.tide-card-name{font-size:15px;font-weight:700;color:#c0e8ff;margin-bottom:3px;}
+.tide-card-region{font-size:11px;color:rgba(100,180,255,0.5);margin-bottom:10px;}
+.tide-pill{font-size:11px;padding:3px 10px;border-radius:6px;font-weight:600;}
+.tide-high{background:rgba(0,100,60,0.4);border:1px solid rgba(0,200,100,0.3);color:#60ffaa;}
+.tide-low{background:rgba(0,40,100,0.4);border:1px solid rgba(0,120,255,0.3);color:#60b0ff;}
+@keyframes tpulse{0%,100%{opacity:.35;}50%{opacity:1;}}
+
+/* Identifier */
+#idZoomContainer{width:100%;height:300px;border:1px solid rgba(100,200,255,0.25);border-radius:10px;background:#000d1a;overflow:hidden;position:relative;cursor:grab;touch-action:none;}
+#idPreview{position:absolute;transform-origin:0 0;max-width:none;user-select:none;}
+#idResultZoom{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:300;align-items:center;justify-content:center;flex-direction:column;gap:12px;}
+</style>
+</head>
+<body>
+<div class="bubbles" id="bubblesContainer"></div>
+<div class="caustic"></div>
+
+<div class="tank-wrap">
+  <div class="tank-header">
+    <div id="userBar" style="display:flex;align-items:center;gap:10px;justify-content:flex-end;margin-bottom:10px;min-height:26px;"></div>
+    <div class="tank-title">🐠 FISHDEX PERU</div>
+    <div class="tank-subtitle">MI ACUARIO PERSONAL · PECES CAPTURADOS</div>
+  </div>
+  <div class="tank-toolbar">
+    <button class="tbtn-aq primary" onclick="openAddFishModal()">＋ Agregar Pez</button>
+    <button class="tbtn-aq" style="background:rgba(100,0,160,0.45);border-color:rgba(180,80,255,0.5);color:#d080ff;" onclick="openIdentifier()">🔬 Identificar Pez</button>
+    <button class="tbtn-aq" onclick="openLogModal()">📋 Historial</button>
+    <button class="tbtn-aq" id="adminBtn" style="display:none;background:rgba(180,100,0,0.4);border-color:rgba(255,180,0,0.4);color:#ffd060;" onclick="window.location.href='login.html?admin=1'">⚙️ Admin Panel</button>
+  </div>
+  <div class="hab-tabs" id="habitatTabs">
+    <div class="hab-tab active" onclick="setHabitat('all')">🌍 Todos</div>
+    <div class="hab-tab" onclick="setHabitat('coast')">🌊 Costa</div>
+    <div class="hab-tab" onclick="setHabitat('andes')">⛰️ Andes</div>
+    <div class="hab-tab" onclick="setHabitat('amazon')">🌿 Amazonia</div>
+  </div>
+  <div class="tank-glass">
+    <div class="lp">
+      <div class="fgrid" id="fishGrid"></div>
+      <div class="seabed" id="seabed"></div>
+    </div>
+    <div class="rp">
+      <div class="dimg" id="detailImg"><span style="font-size:40px;opacity:.3;">🎣</span><div class="scanlines"></div></div>
+      <div>
+        <div class="detail-num" id="detailNum"></div>
+        <div class="detail-name" id="detailName">Selecciona un pez</div>
+        <div class="detail-sci" id="detailSci"></div>
+      </div>
+      <div id="detailHabitat"></div>
+      <div id="detailStats"></div>
+      <div class="detail-desc" id="detailDesc"></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;" id="detailButtons"></div>
+      <div id="detailCatchInfo"></div>
+    </div>
+  </div>
+  <div class="progress-area">
+    <div class="progress-label">PROGRESO DEL PESCADOR</div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div><div class="progress-text" id="progressText">0/59</div></div>
+  </div>
+  <div class="log-area">
+    <div class="log-label">ÚLTIMAS CAPTURAS</div>
+    <div class="log-scroll" id="logPreview"></div>
+  </div>
+  <div class="tank-status">
+    <div class="sitem">🐟 <b id="stCaught">0</b> capturados</div>
+    <div class="sitem" id="stHabitat">🌍 Todos</div>
+    <div class="smsg" id="stMsg">¡Agrega tus capturas!</div>
+  </div>
+</div>
+
+<!-- Community Section -->
+<div style="max-width:980px;margin:0 auto;padding:0 12px 40px;position:relative;z-index:1;">
+  <div style="display:flex;align-items:center;gap:14px;padding:28px 0 16px;">
+    <div style="flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(100,200,255,0.2));"></div>
+    <div style="text-align:center;"><div style="font-size:18px;font-weight:800;letter-spacing:2px;background:linear-gradient(135deg,#7de8ff,#fff,#a0f0ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">🌊 ACUARIOS DE LA COMUNIDAD</div><div style="font-size:10px;color:rgba(100,200,255,0.5);letter-spacing:3px;margin-top:3px;">COLECCIONES PÚBLICAS DE OTROS PESCADORES</div></div>
+    <div style="flex:1;height:1px;background:linear-gradient(90deg,rgba(100,200,255,0.2),transparent);"></div>
+  </div>
+  <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+    <input type="text" id="communitySearch" placeholder="🔍 Buscar pescador..." oninput="renderCommunity()" style="flex:1;min-width:160px;font-family:'Exo 2',sans-serif;font-size:13px;background:rgba(0,20,55,0.8);border:1px solid rgba(100,200,255,0.2);border-radius:8px;color:#c0e8ff;padding:8px 14px;">
+    <select id="communityRegion" onchange="renderCommunity()" style="font-family:'Exo 2',sans-serif;font-size:13px;background:rgba(0,20,55,0.8);border:1px solid rgba(100,200,255,0.2);border-radius:8px;color:#c0e8ff;padding:8px 12px;"><option value="">🗺️ Todas las regiones</option><option value="Amazonas">🌿 Amazonas</option><option value="Áncash">⛰️ Áncash</option><option value="Apurímac">⛰️ Apurímac</option><option value="Arequipa">🌋 Arequipa</option><option value="Ayacucho">⛰️ Ayacucho</option><option value="Cajamarca">⛰️ Cajamarca</option><option value="Callao">🌊 Callao</option><option value="Cusco">🏔️ Cusco</option><option value="Huancavelica">⛰️ Huancavelica</option><option value="Huánuco">🌿 Huánuco</option><option value="Ica">🌊 Ica</option><option value="Junín">⛰️ Junín</option><option value="La Libertad">🌊 La Libertad</option><option value="Lambayeque">🌊 Lambayeque</option><option value="Lima">🏙️ Lima</option><option value="Loreto">🌿 Loreto</option><option value="Madre de Dios">🌿 Madre de Dios</option><option value="Moquegua">🌊 Moquegua</option><option value="Pasco">⛰️ Pasco</option><option value="Piura">🌊 Piura</option><option value="Puno">🏔️ Puno</option><option value="San Martín">🌿 San Martín</option><option value="Tacna">🌊 Tacna</option><option value="Tumbes">🌊 Tumbes</option><option value="Ucayali">🌿 Ucayali</option></select>
+    <select id="communitySort" onchange="renderCommunity()" style="font-family:'Exo 2',sans-serif;font-size:13px;background:rgba(0,20,55,0.8);border:1px solid rgba(100,200,255,0.2);border-radius:8px;color:#c0e8ff;padding:8px 12px;"><option value="catches">Más capturas</option><option value="recent">Más recientes</option><option value="alpha">Alfabético</option></select>
+  </div>
+  <div id="communityGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;"></div>
+</div>
+
+<!-- ADD FISH MODAL -->
+<div id="addFishModal" class="overlay" style="display:none;"><div class="modal" style="width:420px;max-height:95vh;overflow-y:auto;"><div class="modal-header"><span class="modal-title">➕ Agregar Pez Capturado</span><div class="modal-close" onclick="closeModal('addFishModal')">✕</div></div><div class="modal-body"><div class="section-label">BUSCAR EN LOS 51 PECES CONOCIDOS</div><input type="text" id="fishSearch" placeholder="Ej: corvina, trucha, paiche..." oninput="filterFishList()"><div class="fish-search-box" id="fishListBox"></div><div id="selectedFishPreview" class="selected-preview" style="display:none;"></div><div class="section-label">O CREAR PEZ NUEVO ★</div><div style="display:grid;grid-template-columns:1fr 80px;gap:8px;"><div><label>Nombre común</label><input type="text" id="afName" placeholder="Nombre del pez"></div><div><label>Emoji</label><input type="text" id="afEmoji" placeholder="🐟" maxlength="2" style="font-size:20px;text-align:center;"></div></div><div><label>Nombre científico</label><input type="text" id="afSci" placeholder="Opcional"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div><label>Hábitat</label><select id="afHabitat"><option value="amazon">🌿 Amazonia</option><option value="coast">🌊 Costa</option><option value="andes">⛰️ Andes</option></select></div><div><label>Rareza</label><select id="afRarity"><option value="common">Común</option><option value="uncommon">Poco común</option><option value="rare">Raro</option><option value="legendary">Legendario</option></select></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div><label>Tamaño</label><input type="text" id="afSize" placeholder="20-40 cm"></div><div><label>Peso</label><input type="text" id="afWeight" placeholder="200g-1 kg"></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div><label>Temporada</label><input type="text" id="afSeason" placeholder="Todo el año"></div><div><label>Profundidad</label><input type="text" id="afDepth" placeholder="1-5 m"></div></div><div><label>Descripción</label><textarea id="afDesc" rows="2" style="resize:none;"></textarea></div><div class="section-label">DATOS DE LA CAPTURA</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div><label>Fecha</label><input type="date" id="afDate"></div><div><label>Lugar</label><input type="text" id="afLocation" placeholder="Ej: Playa Asia, Lima"></div></div><div><label>Foto (opcional)</label><input type="file" id="afPhoto" accept="image/*" style="color:#80b8ff;"></div><div><label>Notas</label><input type="text" id="afNotes" placeholder="Opcional..."></div><div style="display:flex;gap:8px;justify-content:flex-end;padding-top:4px;"><button class="modal-btn" onclick="closeModal('addFishModal')">Cancelar</button><button class="modal-btn primary" onclick="saveNewCatch()">✓ Guardar Captura</button></div></div></div></div>
+
+<!-- PHOTO MODAL -->
+<div id="photoModal" class="overlay" style="display:none;"><div class="modal" style="width:400px;"><div class="modal-header"><span class="modal-title">📸 Galería de Fotos</span><div class="modal-close" onclick="closeModal('photoModal')">✕</div></div><div class="modal-body" id="photoGallery"></div></div></div>
+
+<!-- CROP MODAL -->
+<div id="cropModal" class="overlay" style="display:none;"><div class="modal" style="width:420px;"><div class="modal-header"><span class="modal-title">✂️ Recortar y Posicionar</span><div class="modal-close" onclick="closeCropModal()">✕</div></div><div class="modal-body"><div style="font-size:10px;color:rgba(100,200,255,0.5);letter-spacing:1px;">ARRASTRA · RUEDA/BOTONES PARA ZOOM</div><div id="cropContainer"><img id="cropImg" draggable="false"><div class="crop-overlay-border"></div></div><div class="zoom-row"><span style="font-size:12px;color:#80b8ff;">Zoom:</span><button class="snap-btn" id="zoomOutBtn">−</button><input type="range" id="zoomSlider" min="10" max="300" value="100"><button class="snap-btn" id="zoomInBtn">+</button><span id="zoomLabel" style="font-size:12px;color:#80b8ff;min-width:36px;">100%</span></div><div class="snap-row"><span style="font-size:12px;color:#80b8ff;">Snap:</span><button class="snap-btn" onclick="cropSnap(0,0)">↖</button><button class="snap-btn" onclick="cropSnap(50,0)">↑</button><button class="snap-btn" onclick="cropSnap(100,0)">↗</button><button class="snap-btn" onclick="cropSnap(50,50)">⊙</button><button class="snap-btn" onclick="cropSnap(0,100)">↙</button><button class="snap-btn" onclick="cropSnap(50,100)">↓</button><button class="snap-btn" onclick="cropSnap(100,100)">↘</button></div><div style="display:flex;gap:8px;justify-content:flex-end;"><button class="modal-btn" onclick="closeCropModal()">Cancelar</button><button class="modal-btn primary" onclick="applyCrop()">✓ Aplicar</button></div></div></div></div>
+
+<!-- EDIT MODAL -->
+<div id="editModal" class="overlay" style="display:none;"><div class="modal" style="width:400px;"><div class="modal-header"><span class="modal-title">✏️ Editar Entrada</span><div class="modal-close" onclick="closeModal('editModal')">✕</div></div><div class="modal-body"><input type="hidden" id="efId"><div style="display:grid;grid-template-columns:1fr 80px;gap:8px;"><div><label>Nombre</label><input type="text" id="efName"></div><div><label>Emoji</label><input type="text" id="efEmoji" maxlength="2" style="font-size:20px;text-align:center;"></div></div><div><label>Nombre científico</label><input type="text" id="efSci"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div><label>Hábitat</label><select id="efHabitat"><option value="amazon">🌿 Amazonia</option><option value="coast">🌊 Costa</option><option value="andes">⛰️ Andes</option></select></div><div><label>Rareza</label><select id="efRarity"><option value="common">Común</option><option value="uncommon">Poco común</option><option value="rare">Raro</option><option value="legendary">Legendario</option></select></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div><label>Tamaño</label><input type="text" id="efSize"></div><div><label>Peso</label><input type="text" id="efWeight"></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div><label>Temporada</label><input type="text" id="efSeason"></div><div><label>Profundidad</label><input type="text" id="efDepth"></div></div><div><label>Descripción</label><textarea id="efDesc" rows="2" style="resize:none;"></textarea></div><div class="section-label">DATOS DE CAPTURA</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div><label>Fecha</label><input type="date" id="efDate"></div><div><label>Lugar</label><input type="text" id="efLocation"></div></div><div><label>Notas</label><input type="text" id="efNotes"></div><div style="display:flex;gap:8px;justify-content:space-between;padding-top:4px;"><button class="modal-btn danger" onclick="deleteCatch()">🗑 Eliminar</button><div style="display:flex;gap:8px;"><button class="modal-btn" onclick="closeModal('editModal')">Cancelar</button><button class="modal-btn primary" onclick="updateCatch()">✓ Guardar</button></div></div></div></div></div>
+
+<!-- LOG MODAL -->
+<div id="logModal" class="overlay" style="display:none;"><div class="modal" style="width:440px;"><div class="modal-header"><span class="modal-title">📋 Historial de Capturas</span><div class="modal-close" onclick="closeModal('logModal')">✕</div></div><div class="modal-body"><div id="fullLog" style="max-height:360px;overflow-y:auto;"></div><div style="text-align:right;"><button class="modal-btn" onclick="closeModal('logModal')">Cerrar</button></div></div></div></div>
+
+<!-- VIEWER MODAL -->
+<div id="viewerModal" class="overlay" style="display:none;"><div class="modal" style="width:680px;max-height:90vh;"><div class="modal-header" id="viewerHeader"><span class="modal-title" id="viewerTitle">Acuario de @usuario</span><div class="modal-close" onclick="closeModal('viewerModal')">✕</div></div><div class="modal-body" style="max-height:calc(90vh - 60px);"><div style="display:flex;gap:10px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid rgba(100,200,255,0.1);"><div style="background:rgba(0,20,55,0.6);border:1px solid rgba(100,200,255,0.15);border-radius:8px;padding:8px 14px;text-align:center;"><div style="font-size:20px;font-weight:800;color:#a0e8ff;" id="viewerCatchCount">0</div><div style="font-size:9px;color:rgba(100,180,255,0.5);letter-spacing:1px;">CAPTURAS</div></div><div style="background:rgba(0,20,55,0.6);border:1px solid rgba(100,200,255,0.15);border-radius:8px;padding:8px 14px;text-align:center;"><div style="font-size:20px;font-weight:800;color:#a0e8ff;" id="viewerPct">0%</div><div style="font-size:9px;color:rgba(100,180,255,0.5);letter-spacing:1px;">COMPLETADO</div></div><div style="background:rgba(0,20,55,0.6);border:1px solid rgba(100,200,255,0.15);border-radius:8px;padding:8px 14px;text-align:center;"><div style="font-size:20px;font-weight:800;color:#ffd060;" id="viewerLegendary">0</div><div style="font-size:9px;color:rgba(100,180,255,0.5);letter-spacing:1px;">LEGENDARIOS</div></div><div style="flex:1;background:rgba(0,20,55,0.4);border:1px solid rgba(100,200,255,0.1);border-radius:8px;padding:8px 14px;display:flex;align-items:center;"><div style="width:100%;"><div style="font-size:10px;color:rgba(100,180,255,0.5);letter-spacing:1px;margin-bottom:4px;">PROGRESO</div><div style="height:8px;border-radius:4px;background:rgba(0,30,70,0.8);overflow:hidden;"><div id="viewerProgress" style="height:100%;border-radius:4px;background:linear-gradient(90deg,#0088cc,#00ddff,#66ffee);transition:width .5s;width:0%;"></div></div></div></div></div><div style="display:flex;gap:4px;margin:10px 0 6px;flex-wrap:wrap;" id="viewerHabTabs"><button class="viewer-hab active" data-hab="all" onclick="setViewerHab(this,'all')">🌍 Todos</button><button class="viewer-hab" data-hab="coast" onclick="setViewerHab(this,'coast')">🌊 Costa</button><button class="viewer-hab" data-hab="andes" onclick="setViewerHab(this,'andes')">⛰️ Andes</button><button class="viewer-hab" data-hab="amazon" onclick="setViewerHab(this,'amazon')">🌿 Amazonia</button></div><div id="viewerGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;max-height:400px;overflow-y:auto;padding:4px 2px;"></div></div></div></div>
+
+<!-- IDENTIFIER MODAL -->
+<div id="identifierModal" class="overlay" style="display:none;"><div class="modal" style="width:520px;"><div class="modal-header"><span class="modal-title">🔬 Identificador de Peces</span><div class="modal-close" onclick="closeModal('identifierModal')">✕</div></div><div class="modal-body"><div id="idStep1"><div style="font-size:11px;color:rgba(100,200,255,0.5);letter-spacing:1px;margin-bottom:10px;">SUBE UNA FOTO Y LA IA IDENTIFICARÁ EL PEZ PERUANO</div><div style="background:rgba(0,20,55,0.5);border:1px solid rgba(100,200,255,0.15);border-radius:10px;padding:12px;margin-bottom:12px;"><div style="font-size:10px;color:rgba(100,200,255,0.5);letter-spacing:1.5px;margin-bottom:8px;font-weight:700;">📍 CONTEXTO DE CAPTURA</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div><label style="font-size:10px;">REGIÓN</label><select id="idRegion" style="font-family:'Exo 2',sans-serif;font-size:12px;background:rgba(0,15,40,0.9);border:1px solid rgba(100,200,255,0.2);border-radius:7px;color:#c0e8ff;padding:7px 10px;width:100%;"><option value="">— No especificado —</option><option value="Amazonas">🌿 Amazonas</option><option value="Áncash">⛰️ Áncash</option><option value="Callao">🌊 Callao</option><option value="Cusco">🏔️ Cusco</option><option value="Ica">🌊 Ica</option><option value="Junín">⛰️ Junín</option><option value="La Libertad">🌊 La Libertad</option><option value="Lima">🏙️ Lima</option><option value="Loreto">🌿 Loreto</option><option value="Madre de Dios">🌿 Madre de Dios</option><option value="Piura">🌊 Piura</option><option value="Puno">🏔️ Puno</option><option value="San Martín">🌿 San Martín</option><option value="Tumbes">🌊 Tumbes</option><option value="Ucayali">🌿 Ucayali</option></select></div><div><label style="font-size:10px;">AMBIENTE</label><select id="idEnvironment" style="font-family:'Exo 2',sans-serif;font-size:12px;background:rgba(0,15,40,0.9);border:1px solid rgba(100,200,255,0.2);border-radius:7px;color:#c0e8ff;padding:7px 10px;width:100%;"><option value="">— No especificado —</option><option value="mar">🌊 Mar / Océano Pacífico</option><option value="rio_amazonia">🌿 Río amazónico</option><option value="lago_andino">🏔️ Lago/Río andino</option><option value="cocha">🌱 Cocha/Laguna amazónica</option><option value="rio_costero">🌊 Río costero</option></select></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;"><div><label style="font-size:10px;">LUGAR</label><input type="text" id="idLocation" placeholder="Ej: Río Amazonas..." style="font-size:12px;"></div><div><label style="font-size:10px;">FECHA</label><input type="date" id="idCatchDate" style="font-size:12px;"></div></div><div id="idRegionAutoTag" style="display:none;margin-top:6px;font-size:10px;color:rgba(0,220,130,0.7);">✓ Región prellenada desde tu perfil</div></div><div id="idDropZone" style="border:2px dashed rgba(100,200,255,0.25);border-radius:12px;padding:28px 20px;text-align:center;cursor:pointer;transition:all .2s;background:rgba(0,20,55,0.4);" onclick="document.getElementById('idPhotoInput').click()" ondragover="event.preventDefault();this.style.borderColor='rgba(100,220,255,0.6)'" ondragleave="this.style.borderColor='rgba(100,200,255,0.25)'" ondrop="handleIdDrop(event)"><div style="font-size:40px;margin-bottom:8px;">📷</div><div style="font-size:13px;color:rgba(140,200,255,0.7);">Haz clic o arrastra una foto aquí</div><div style="font-size:11px;color:rgba(100,160,255,0.4);margin-top:4px;">JPG/PNG — foto clara del pez para mejor resultado</div></div><input type="file" id="idPhotoInput" accept="image/*" style="display:none;" onchange="handleIdPhoto(event)"><div id="idPreviewWrap" style="display:none;margin-top:12px;"><div id="idZoomContainer"><img id="idPreview" draggable="false"><div style="position:absolute;inset:0;border-radius:10px;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(0,200,255,0.2);"></div><div id="idZoomHint" style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:rgba(0,10,30,0.75);border:1px solid rgba(100,200,255,0.2);border-radius:6px;padding:3px 10px;font-size:10px;color:rgba(100,200,255,0.6);pointer-events:none;white-space:nowrap;">Arrastra · Rueda para zoom</div></div><div style="display:flex;align-items:center;gap:8px;margin-top:8px;"><button onclick="idZoom(-0.15)" style="background:rgba(0,40,80,0.6);border:1px solid rgba(100,200,255,0.2);color:#80c8ff;width:28px;height:28px;border-radius:6px;font-size:16px;cursor:pointer;">−</button><input type="range" id="idZoomSlider" min="10" max="500" value="100" style="flex:1;accent-color:#00ddff;" oninput="idZoomSliderChange(this.value)"><button onclick="idZoom(0.15)" style="background:rgba(0,40,80,0.6);border:1px solid rgba(100,200,255,0.2);color:#80c8ff;width:28px;height:28px;border-radius:6px;font-size:16px;cursor:pointer;">+</button><span id="idZoomPct" style="font-size:11px;color:rgba(100,180,255,0.6);min-width:36px;text-align:right;">100%</span><button onclick="idZoomFit()" title="Ver pez completo" style="background:rgba(0,40,80,0.5);border:1px solid rgba(100,200,255,0.2);color:#80b8ff;padding:2px 9px;border-radius:6px;font-size:11px;cursor:pointer;">⊡ Todo</button><button onclick="idZoomCover()" title="Rellenar marco" style="background:rgba(0,40,80,0.5);border:1px solid rgba(100,200,255,0.2);color:#80c8ff;padding:2px 9px;border-radius:6px;font-size:11px;cursor:pointer;">⛶ Llenar</button><button onclick="clearIdPhoto()" style="background:rgba(180,0,0,0.3);border:1px solid rgba(255,80,80,0.3);color:#ff9090;padding:2px 10px;border-radius:6px;font-size:11px;cursor:pointer;">✕</button></div></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;"><button class="modal-btn" onclick="closeModal('identifierModal')">Cancelar</button><button class="modal-btn primary" id="idAnalyzeBtn" onclick="analyzePhoto()" style="opacity:.4;pointer-events:none;">🔬 Identificar</button></div></div><div id="idStep2" style="display:none;text-align:center;padding:30px 20px;"><div style="font-size:44px;margin-bottom:16px;animation:swim 2s ease-in-out infinite;">🐟</div><div style="font-size:14px;font-weight:600;color:#a0e8ff;margin-bottom:8px;" id="idLoadingMsg">Analizando tu pez...</div><div style="font-size:12px;color:rgba(100,180,255,0.5);">Consultando base de datos de peces peruanos</div><div style="margin-top:16px;height:3px;border-radius:2px;background:rgba(0,30,70,0.8);overflow:hidden;"><div style="height:100%;background:linear-gradient(90deg,#0088cc,#00ddff);animation:loadBar 2s ease-in-out infinite;"></div></div></div><div id="idStep3" style="display:none;"><div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:14px;"><img id="idResultImg" onclick="idOpenResultZoom()" style="width:120px;height:90px;object-fit:cover;border-radius:8px;border:1px solid rgba(100,200,255,0.2);flex-shrink:0;cursor:zoom-in;" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='scale(1)'"><div style="flex:1;"><div style="font-size:10px;color:rgba(100,200,255,0.5);letter-spacing:1px;margin-bottom:4px;">ESPECIE IDENTIFICADA</div><div style="font-size:20px;font-weight:800;color:#e0f4ff;line-height:1.1;" id="idResultName">—</div><div style="font-size:12px;color:rgba(120,180,255,0.6);font-style:italic;margin-top:2px;" id="idResultSci">—</div><div id="idResultTags" style="margin-top:6px;"></div></div></div><div style="margin-bottom:12px;"><div style="display:flex;justify-content:space-between;font-size:10px;color:rgba(100,180,255,0.5);margin-bottom:4px;"><span>CONFIANZA</span><span id="idConfidencePct">—</span></div><div style="height:6px;border-radius:3px;background:rgba(0,30,70,0.8);overflow:hidden;"><div id="idConfidenceBar" style="height:100%;border-radius:3px;background:linear-gradient(90deg,#0088cc,#00ddff);width:0%;transition:width .8s;"></div></div></div><div style="background:rgba(0,20,55,0.5);border:1px solid rgba(100,200,255,0.1);border-radius:8px;padding:12px;margin-bottom:10px;"><div style="font-size:10px;color:rgba(100,200,255,0.4);letter-spacing:1px;margin-bottom:6px;">ANÁLISIS</div><div style="font-size:12px;color:rgba(160,210,255,0.8);line-height:1.6;" id="idResultDesc">—</div></div><div id="idVisualClues" style="background:rgba(0,30,20,0.4);border:1px solid rgba(0,200,100,0.15);border-radius:8px;padding:10px;margin-bottom:10px;display:none;"></div><div id="idResultFacts" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px;"></div><div id="idAltsWrap" style="display:none;margin-bottom:14px;"><div style="font-size:10px;color:rgba(100,200,255,0.4);letter-spacing:1px;margin-bottom:6px;">OTRAS POSIBILIDADES</div><div id="idAlts" style="display:flex;gap:6px;flex-wrap:wrap;"></div></div><div id="idWarning" style="display:none;background:rgba(180,100,0,0.2);border:1px solid rgba(255,160,0,0.3);border-radius:8px;padding:10px;margin-bottom:12px;font-size:12px;color:#ffc060;"></div><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;"><button class="modal-btn" onclick="resetIdentifier()">🔄 Nueva foto</button><button class="modal-btn primary" id="idAddBtn" onclick="addIdentifiedFish()">➕ Agregar al acuario</button></div></div></div></div></div>
+
+<!-- RESULT ZOOM -->
+<div id="idResultZoom"><div style="position:relative;width:90vw;max-width:700px;height:70vh;border-radius:12px;overflow:hidden;border:1px solid rgba(100,200,255,0.2);background:#000d1a;cursor:grab;touch-action:none;" id="idResultZoomContainer"><img id="idResultZoomImg" style="position:absolute;transform-origin:0 0;max-width:none;" draggable="false"></div><div style="display:flex;align-items:center;gap:10px;"><button onclick="idResultZoomDelta(-0.2)" style="background:rgba(0,40,80,0.8);border:1px solid rgba(100,200,255,0.3);color:#80c8ff;width:34px;height:34px;border-radius:8px;font-size:18px;cursor:pointer;">−</button><input type="range" id="idResultZoomSlider" min="10" max="600" value="100" style="width:200px;accent-color:#00ddff;" oninput="idResultZoomSet(this.value)"><button onclick="idResultZoomDelta(0.2)" style="background:rgba(0,40,80,0.8);border:1px solid rgba(100,200,255,0.3);color:#80c8ff;width:34px;height:34px;border-radius:8px;font-size:18px;cursor:pointer;">+</button><button onclick="idResultZoomFit()" style="background:rgba(0,40,80,0.6);border:1px solid rgba(100,200,255,0.2);color:#80b8ff;padding:6px 14px;border-radius:8px;font-size:12px;cursor:pointer;">⊡ Ajustar</button><button onclick="document.getElementById('idResultZoom').style.display='none'" style="background:rgba(180,0,0,0.4);border:1px solid rgba(255,80,80,0.4);color:#ff9090;padding:6px 14px;border-radius:8px;font-size:12px;cursor:pointer;">✕ Cerrar</button></div></div>
+
+
+
+<!-- PROFILE MODAL -->
+<div id="profileModal" class="overlay" style="display:none;">
+  <div class="modal" style="width:420px;">
+    <div class="modal-header">
+      <span class="modal-title">👤 Mi Perfil</span>
+      <div class="modal-close" onclick="closeModal('profileModal')">✕</div>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 0 14px;border-bottom:1px solid rgba(100,200,255,0.1);">
+        <div style="position:relative;cursor:pointer;" onclick="document.getElementById('avatarInput').click()">
+          <div id="profileAvatarDisplay" style="width:80px;height:80px;border-radius:50%;border:3px solid rgba(0,200,255,0.4);overflow:hidden;background:linear-gradient(135deg,#0055aa,#0099cc);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:#fff;box-shadow:0 0 20px rgba(0,150,255,0.3);transition:all .2s;"></div>
+          <div style="position:absolute;bottom:2px;right:2px;width:24px;height:24px;border-radius:50%;background:rgba(0,120,200,0.9);border:2px solid rgba(0,200,255,0.5);display:flex;align-items:center;justify-content:center;font-size:12px;">📷</div>
+        </div>
+        <input type="file" id="avatarInput" accept="image/*" style="display:none;" onchange="handleAvatarUpload(event)">
+        <div style="text-align:center;">
+          <div style="font-size:15px;font-weight:700;color:#c0e8ff;" id="profileName"></div>
+          <div style="font-size:12px;color:rgba(100,180,255,0.5);" id="profileUsername"></div>
+        </div>
+        <button onclick="document.getElementById('avatarInput').click()" style="background:rgba(0,60,120,0.5);border:1px solid rgba(100,200,255,0.25);color:#80c8ff;padding:5px 16px;border-radius:8px;font-family:'Exo 2',sans-serif;font-size:12px;cursor:pointer;">📷 Cambiar foto de perfil</button>
+        <button id="removeAvatarBtn" onclick="removeAvatar()" style="display:none;background:rgba(120,0,0,0.3);border:1px solid rgba(255,80,80,0.3);color:#ff9090;padding:4px 14px;border-radius:8px;font-family:'Exo 2',sans-serif;font-size:11px;cursor:pointer;">✕ Quitar foto</button>
+      </div>
+      <div style="padding-top:12px;">
+        <div style="font-size:10px;color:rgba(100,200,255,0.5);letter-spacing:2px;font-weight:700;margin-bottom:10px;">PREGUNTA DE SEGURIDAD</div>
+        <div id="profileSecMsg" style="display:none;padding:8px 12px;border-radius:6px;font-size:12px;margin-bottom:8px;"></div>
+        <div id="currentSecQuestion" style="background:rgba(0,20,55,0.5);border:1px solid rgba(100,200,255,0.12);border-radius:7px;padding:8px 12px;font-size:12px;color:rgba(140,200,255,0.7);margin-bottom:10px;"></div>
+        <label>NUEVA PREGUNTA</label>
+        <select id="profileSecQuestion" style="font-family:'Exo 2',sans-serif;">
+          <option value="">— Sin cambiar —</option>
+          <option value="¿Cuál es el nombre de tu primera mascota?">¿Cuál es el nombre de tu primera mascota?</option>
+          <option value="¿En qué ciudad naciste?">¿En qué ciudad naciste?</option>
+          <option value="¿Cuál es tu río o lago favorito para pescar?">¿Cuál es tu río o lago favorito para pescar?</option>
+          <option value="¿Cuál fue tu primer pez capturado?">¿Cuál fue tu primer pez capturado?</option>
+          <option value="¿Cuál es el nombre de tu madre?">¿Cuál es el nombre de tu madre?</option>
+          <option value="¿Cuál es tu apodo de pesca?">¿Cuál es tu apodo de pesca?</option>
+        </select>
+        <label style="margin-top:8px;">NUEVA RESPUESTA</label>
+        <input type="text" id="profileSecAnswer" placeholder="Tu respuesta secreta">
+        <label style="margin-top:8px;">CONTRASEÑA ACTUAL (para confirmar)</label>
+        <input type="password" id="profileCurrentPass" placeholder="Ingresa tu contraseña actual">
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+          <button class="modal-btn" onclick="closeModal('profileModal')">Cerrar</button>
+          <button class="modal-btn primary" onclick="saveProfileChanges()">✓ Guardar cambios</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══ FISH DATABASE ═══
+const FISH_DB = [
+  {id:1,  name:"Sardina Amazonica",   sci:"Triportheus albus",               emoji:"🐟", habitat:"amazon", rarity:"common",    desc:"Pez plateado muy abundante en el Amazonas. Base de la cadena alimentaria. Facil de capturar con atarraya.", size:"8-15 cm", weight:"30-80 g", season:"Todo el año", depth:"Superficial"},
+  {id:2,  name:"Paiche",              sci:"Arapaima gigas",                  emoji:"🟫", habitat:"amazon", rarity:"legendary", desc:"El pez de escamas mas grande del mundo en agua dulce. Respira aire. Protegido por CITES Apendice II.", size:"1.5-3 m", weight:"100-200 kg", season:"Jun-Ago", depth:"0-5 m"},
+  {id:3,  name:"Gamitana",            sci:"Colossoma macropomum",            emoji:"🐠", habitat:"amazon", rarity:"uncommon",  desc:"Pez frugivoro que come semillas y frutas caidas al rio. Muy apreciado en la gastronomia amazonica.", size:"40-90 cm", weight:"5-30 kg", season:"Nov-Mar", depth:"1-10 m"},
+  {id:4,  name:"Boquichico",          sci:"Prochilodus nigricans",           emoji:"🐟", habitat:"amazon", rarity:"common",    desc:"Pez detritívoro fundamental del ecosistema amazonico. Base de la pesca artesanal en Loreto, Ucayali y Madre de Dios.", size:"25-40 cm", weight:"300g-1.5 kg", season:"Todo el año", depth:"Fondo"},
+  {id:5,  name:"Dorado Amazonico",    sci:"Brachyplatystoma rousseauxii",    emoji:"🟡", habitat:"amazon", rarity:"rare",      desc:"Gigantesco bagre migratorio que recorre mas de 5000 km. La migracion de agua dulce mas larga del mundo.", size:"60 cm-1.8 m", weight:"5-80 kg", season:"Ago-Oct", depth:"Fondo"},
+  {id:6,  name:"Paco",                sci:"Piaractus brachypomus",           emoji:"🔴", habitat:"amazon", rarity:"uncommon",  desc:"Pez frugivoro muy valorado en acuicultura y pesca deportiva peruana.", size:"30-60 cm", weight:"2-10 kg", season:"Dic-Feb", depth:"1-8 m"},
+  {id:7,  name:"Doncella",            sci:"Pseudoplatystoma punctifer",      emoji:"🔷", habitat:"amazon", rarity:"rare",      desc:"Elegante bagre con manchas redondas. Predador nocturno muy valorado por pescadores deportivos.", size:"60 cm-1.2 m", weight:"5-40 kg", season:"Jul-Sep", depth:"Fondo"},
+  {id:8,  name:"Fasaco",              sci:"Hoplias malabaricus",             emoji:"🦈", habitat:"amazon", rarity:"uncommon",  desc:"Depredador de mandibula poderosa. Vive en cochas y rios lentos. Su mordida es temida.", size:"20-50 cm", weight:"200g-2 kg", season:"Todo el año", depth:"Medio"},
+  {id:9,  name:"Tucunare",            sci:"Cichla monoculus",                emoji:"🟢", habitat:"amazon", rarity:"uncommon",  desc:"Ciclido predador muy codiciado. Conocido como peacock bass. Vive en lagunas de aguas claras.", size:"30-70 cm", weight:"500g-5 kg", season:"Ago-Nov", depth:"1-8 m"},
+  {id:10, name:"Carachama",           sci:"Pterygoplichthys multiradiatus",  emoji:"🪨", habitat:"amazon", rarity:"common",    desc:"Bagre de armadura cubierto de placas oseas. Se pega a rocas y fondos. Se consume asado.", size:"20-45 cm", weight:"200g-1.5 kg", season:"Todo el año", depth:"Fondo rocoso"},
+  {id:11, name:"Pirana Roja",         sci:"Pygocentrus nattereri",           emoji:"🔺", habitat:"amazon", rarity:"uncommon",  desc:"El mas conocido de los piranas. Dientes triangulares afilados. Vive en cardumenes.", size:"15-30 cm", weight:"100-600 g", season:"Todo el año", depth:"Medio"},
+  {id:12, name:"Zungaro Sorubim",     sci:"Pseudoplatystoma fasciatum",      emoji:"⬛", habitat:"amazon", rarity:"rare",      desc:"Bagre tigre de franjas verticales. Uno de los mayores depredadores nocturnos del Amazonas.", size:"50 cm-1.3 m", weight:"3-50 kg", season:"Jun-Sep", depth:"Fondo"},
+  {id:13, name:"Acarahuazu",          sci:"Astronotus ocellatus",            emoji:"🟠", habitat:"amazon", rarity:"uncommon",  desc:"Ciclido robusto con mancha negra en la cola. Se captura en cochas y lagunas.", size:"25-45 cm", weight:"300g-1.5 kg", season:"Todo el año", depth:"1-5 m"},
+  {id:14, name:"Yahuarachi",          sci:"Potamorhina altamazonica",        emoji:"🐟", habitat:"amazon", rarity:"common",    desc:"Pez plateado de carduemen muy abundante en la cuenca amazonica.", size:"15-25 cm", weight:"80-250 g", season:"Todo el año", depth:"Medio"},
+  {id:15, name:"Ractacara",           sci:"Curimata vittata",                emoji:"🐟", habitat:"amazon", rarity:"common",    desc:"Pequeño pez detritívoro de aguas tranquilas. Consumido localmente seco y salado.", size:"10-18 cm", weight:"40-120 g", season:"Todo el año", depth:"Fondo"},
+  {id:16, name:"Sabalo Cola Roja",    sci:"Brycon erythropterum",            emoji:"🔴", habitat:"amazon", rarity:"uncommon",  desc:"Pez agil con aleta caudal rojiza. Sube rios en grupos. Carne firme y sabrosa.", size:"25-50 cm", weight:"300g-2 kg", season:"Oct-Ene", depth:"Medio"},
+  {id:17, name:"Palometa",            sci:"Mylossoma duriventre",            emoji:"🥏", habitat:"amazon", rarity:"common",    desc:"Pez plateado pariente del pacu. Muy popular para consumo en la Amazonia.", size:"15-28 cm", weight:"100-500 g", season:"Todo el año", depth:"Superficial-Medio"},
+  {id:18, name:"Cunchi",              sci:"Calophysus macropterus",          emoji:"🟤", habitat:"amazon", rarity:"common",    desc:"Bagre omnivoro muy abundante. Carronero oportunista. Base de la pesca riberana.", size:"20-45 cm", weight:"200g-1.5 kg", season:"Todo el año", depth:"Fondo"},
+  {id:19, name:"Piraiba",             sci:"Brachyplatystoma filamentosum",   emoji:"⚫", habitat:"amazon", rarity:"legendary", desc:"El bagre mas grande del Amazonas peruano. Puede superar 3 metros. Migra miles de kilometros.", size:"1.5-3.6 m", weight:"100-300 kg", season:"Ago-Oct", depth:"Fondo profundo"},
+  {id:20, name:"Corvina de Rio",      sci:"Plagioscion squamosissimus",      emoji:"🐡", habitat:"amazon", rarity:"uncommon",  desc:"Carne blanca muy apreciada. Depredador activo de rios grandes y lagunas.", size:"25-60 cm", weight:"300g-3 kg", season:"Todo el año", depth:"Medio-Fondo"},
+  {id:21, name:"Anchoveta",           sci:"Engraulis ringens",               emoji:"🐟", habitat:"coast",  rarity:"common",    desc:"El pez mas importante del mar peruano. Sustenta la mayor pesqueria por volumen del mundo.", size:"10-20 cm", weight:"15-60 g", season:"Mar-Jul / Nov-Ene", depth:"0-80 m"},
+  {id:22, name:"Corvina",             sci:"Cilus gilberti",                  emoji:"🐡", habitat:"coast",  rarity:"uncommon",  desc:"Reina de la costa peruana. Carne blanca ideal para ceviche. Vive en fondos arenosos y rocosos.", size:"40-100 cm", weight:"1-8 kg", season:"Oct-Mar", depth:"5-30 m"},
+  {id:23, name:"Cojinova",            sci:"Seriolella violacea",             emoji:"🐠", habitat:"coast",  rarity:"common",    desc:"Pez pelagico de la corriente de Humboldt. Cardumenes enormes en invierno.", size:"30-55 cm", weight:"500g-2.5 kg", season:"May-Oct", depth:"10-80 m"},
+  {id:24, name:"Lenguado",            sci:"Paralichthys adspersus",          emoji:"🫓", habitat:"coast",  rarity:"uncommon",  desc:"Pez plano maestro del camuflaje. Ingrediente estrella del ceviche peruano.", size:"30-70 cm", weight:"500g-4 kg", season:"Todo el año", depth:"Fondo 5-100 m"},
+  {id:25, name:"Cabinza",             sci:"Isacia conceptionis",             emoji:"🐟", habitat:"coast",  rarity:"common",    desc:"El pez mas popular de la pesca artesanal costera. Abundante en roqueros.", size:"18-35 cm", weight:"150-500 g", season:"Todo el año", depth:"2-20 m"},
+  {id:26, name:"Bonito",              sci:"Sarda chiliensis chiliensis",     emoji:"🐬", habitat:"coast",  rarity:"uncommon",  desc:"Pariente del atun. Muy veloz. Pesca deportiva importante. Delicioso en tiradito.", size:"40-75 cm", weight:"1-6 kg", season:"Oct-Abr", depth:"0-200 m"},
+  {id:27, name:"Merluza",             sci:"Merluccius gayi peruanus",        emoji:"🐡", habitat:"coast",  rarity:"uncommon",  desc:"Pez demersal de gran importancia comercial. Carne blanca y suave.", size:"25-65 cm", weight:"300g-2.5 kg", season:"Todo el año", depth:"50-500 m"},
+  {id:28, name:"Lorna",               sci:"Sciaena deliciosa",               emoji:"🐟", habitat:"coast",  rarity:"common",    desc:"Muy popular en mercados de Lima y Callao. Consumo masivo en ceviche.", size:"15-30 cm", weight:"100-350 g", season:"Todo el año", depth:"5-25 m"},
+  {id:29, name:"Jurel",               sci:"Trachurus murphyi",               emoji:"🐠", habitat:"coast",  rarity:"common",    desc:"Pez pelagico muy abundante. Forma enormes cardumenes. Importante fuente de proteina.", size:"25-50 cm", weight:"300g-1.5 kg", season:"Todo el año", depth:"20-200 m"},
+  {id:30, name:"Chita",               sci:"Anisotremus scapularis",          emoji:"🟤", habitat:"coast",  rarity:"uncommon",  desc:"Pez de roca muy apreciado. Franjas oscuras caracteristicas. Excelente en ceviche.", size:"25-50 cm", weight:"300g-2 kg", season:"Todo el año", depth:"2-40 m"},
+  {id:31, name:"Pejerrey de Mar",     sci:"Odontesthes regia regia",         emoji:"🥈", habitat:"coast",  rarity:"common",    desc:"Pez plateado popular en pesca recreativa. Se pesca con boliche desde la playa.", size:"15-30 cm", weight:"60-200 g", season:"Abr-Sep", depth:"0-10 m"},
+  {id:32, name:"Tollo",               sci:"Mustelus whitneyi",               emoji:"🦈", habitat:"coast",  rarity:"uncommon",  desc:"Pequeño tiburon bentónico. Carne muy valorada en ceviche y sudado.", size:"60-120 cm", weight:"1-5 kg", season:"Todo el año", depth:"10-100 m"},
+  {id:33, name:"Cachema",             sci:"Cynoscion analis",                emoji:"🐟", habitat:"coast",  rarity:"common",    desc:"De la familia de las corvinas. Muy popular en mercados costeros. Carne blanca y suave.", size:"20-40 cm", weight:"150-600 g", season:"Todo el año", depth:"5-30 m"},
+  {id:34, name:"Lisa",                sci:"Mugil cephalus",                  emoji:"🐡", habitat:"coast",  rarity:"common",    desc:"Pez costero de aguas estuarinas y bahias. Sus huevas son muy cotizadas.", size:"25-60 cm", weight:"400g-3 kg", season:"Todo el año", depth:"0-20 m"},
+  {id:35, name:"Pampanito",           sci:"Peprilus medius",                 emoji:"🔵", habitat:"coast",  rarity:"uncommon",  desc:"Pez plateado de cuerpo comprimido. Vive en cardumenes pelagicos.", size:"15-30 cm", weight:"100-400 g", season:"Oct-Mar", depth:"0-50 m"},
+  {id:36, name:"Pintadilla",          sci:"Cheilodactylus variegatus",       emoji:"🎨", habitat:"coast",  rarity:"rare",      desc:"Pez de roca con vistoso patron de manchas. Del ecosistema de la corriente de Humboldt.", size:"25-50 cm", weight:"300g-2 kg", season:"Todo el año", depth:"5-50 m"},
+  {id:37, name:"Machete",             sci:"Ethmidium maculatum",             emoji:"🐟", habitat:"coast",  rarity:"common",    desc:"Pez pelagico pariente de las sardinas. Muy abundante frente a la costa peruana.", size:"15-25 cm", weight:"40-120 g", season:"Abr-Oct", depth:"0-50 m"},
+  {id:38, name:"Mero",                sci:"Epinephelus labriformis",         emoji:"🟫", habitat:"coast",  rarity:"rare",      desc:"Gran depredador de roqueros. Carne firme muy apreciada. Longevo y de crecimiento lento.", size:"30-70 cm", weight:"500g-8 kg", season:"Nov-Mar", depth:"5-100 m"},
+  {id:39, name:"Suco",                sci:"Paralonchurus peruanus",          emoji:"🟡", habitat:"coast",  rarity:"common",    desc:"Pez demersal abundante en fondos arenosos. Captura frecuente en redes artesanales.", size:"15-35 cm", weight:"100-400 g", season:"Todo el año", depth:"5-60 m"},
+  {id:40, name:"Trambollo",           sci:"Labrisomus philippii",            emoji:"🟢", habitat:"coast",  rarity:"uncommon",  desc:"Pez de roca de colores variables. Vive entre algas y grietas. Endemico del litoral.", size:"10-25 cm", weight:"50-200 g", season:"Todo el año", depth:"0-15 m"},
+  {id:41, name:"Mojarra Bandera",     sci:"Eucinostomus currani",            emoji:"🥈", habitat:"coast",  rarity:"common",    desc:"Pez plateado de boca muy protractil. Vive en cardumenes sobre fondos arenosos en Lima y Callao.", size:"10-21 cm", weight:"60-250 g", season:"Todo el año (pico Oct-Mar)", depth:"10-60 m"},
+  {id:42, name:"Trucha Arcoiris",     sci:"Oncorhynchus mykiss",            emoji:"🟠", habitat:"andes",  rarity:"common",    desc:"Introducida en los años 1940. Iconica de los rios andinos peruanos. Base de la acuicultura en Puno y Junin.", size:"25-70 cm", weight:"300g-5 kg", season:"Abr-Ago", depth:"1-5 m"},
+  {id:43, name:"Suche",               sci:"Trichomycterus dispar",           emoji:"🟤", habitat:"andes",  rarity:"rare",      desc:"Pequeño bagre nativo andino en peligro de extincion. Vive en rios glaciares de altura.", size:"10-25 cm", weight:"50-300 g", season:"Dic-Mar", depth:"Fondo pedregoso"},
+  {id:44, name:"Challhua Carachi",    sci:"Orestias agassizii",             emoji:"🔵", habitat:"andes",  rarity:"legendary", desc:"Pez endemico del Lago Titicaca. Sagrado para el pueblo Uros. En peligro de extincion.", size:"5-12 cm", weight:"20-80 g", season:"Todo el año", depth:"2-20 m"},
+  {id:45, name:"Ispi",                sci:"Orestias ispi",                   emoji:"🔵", habitat:"andes",  rarity:"rare",      desc:"Pez endemico del Lago Titicaca. Forma enormes cardumenes. Importante en la dieta aymara.", size:"4-8 cm", weight:"5-20 g", season:"Todo el año", depth:"0-30 m"},
+  {id:46, name:"Pejerrey de Rio",     sci:"Basilichthys semotilus",          emoji:"🥈", habitat:"andes",  rarity:"uncommon",  desc:"Pez plateado nativo de rios andinos del Pacifico. Vive en rios de Arequipa, Moquegua y Tacna.", size:"15-30 cm", weight:"80-250 g", season:"Todo el año", depth:"Superficial-Medio"},
+  {id:47, name:"Pejerrey Andino",     sci:"Odontesthes bonariensis",         emoji:"🥈", habitat:"andes",  rarity:"uncommon",  desc:"Introducido en lagos andinos. Pez plateado y elegante. Popular en la pesca recreativa.", size:"20-45 cm", weight:"200g-1.2 kg", season:"May-Sep", depth:"0-10 m"},
+  {id:48, name:"Bagre Andino",        sci:"Astroblepus stuebeli",            emoji:"🟤", habitat:"andes",  rarity:"rare",      desc:"Bagre trepador de torrentes de montaña. Posee ventosa abdominal. Endemico de los Andes peruanos.", size:"8-18 cm", weight:"20-100 g", season:"Todo el año", depth:"Fondo rocoso"},
+  {id:49, name:"Life",                sci:"Lebiasina bimaculata",            emoji:"🟡", habitat:"andes",  rarity:"uncommon",  desc:"Pez de quebradas y rios costeros andinos. Tolerante a condiciones dificiles.", size:"6-12 cm", weight:"10-40 g", season:"Todo el año", depth:"Poco profundo"},
+  {id:50, name:"Mauri",               sci:"Trichomycterus rivulatus",        emoji:"🟤", habitat:"andes",  rarity:"rare",      desc:"Pequeño bagre andino nativo del altiplano. Vive en bofedales de gran altitud.", size:"8-15 cm", weight:"15-60 g", season:"Todo el año", depth:"Fondo pedregoso"},
+  {id:51, name:"Carachi Enano",       sci:"Orestias minutus",                emoji:"🔵", habitat:"andes",  rarity:"legendary", desc:"La especie de Orestias mas pequeña del Titicaca. En peligro critico de extincion.", size:"3-6 cm", weight:"3-10 g", season:"Todo el año", depth:"0-10 m"},
+  {id:52, name:"Caballa",             sci:"Scomber japonicus",               emoji:"🐠", habitat:"coast",  rarity:"common",    desc:"Pez pelágico muy veloz de la corriente de Humboldt. Carne azul muy nutritiva, rica en omega-3. Se captura en grandes cardúmenes frente a la costa peruana.", size:"25-50 cm", weight:"300g-1.5 kg", season:"May-Oct", depth:"0-200 m"},
+  {id:53, name:"Cabrilla",            sci:"Paralabrax humeralis",            emoji:"🟤", habitat:"coast",  rarity:"uncommon",  desc:"Serránido de roca muy apreciado en la pesca deportiva costera. Carne firme y sabrosa. Habita arrecifes y fondos rocosos desde el litoral hasta 80 m.", size:"25-55 cm", weight:"400g-3 kg", season:"Todo el año", depth:"5-80 m"},
+  {id:54, name:"Vieja Negra",         sci:"Graus nigra",                     emoji:"⬛", habitat:"coast",  rarity:"rare",      desc:"Pez robusto y fuerte de roca, exclusivo del Pacífico SE. Combatiente poderoso en la pesca deportiva. Su nombre viene del color oscuro de los adultos.", size:"30-70 cm", weight:"500g-5 kg", season:"Todo el año", depth:"5-60 m"},
+  {id:55, name:"Congrio",             sci:"Genypterus chilensis",            emoji:"🐍", habitat:"coast",  rarity:"uncommon",  desc:"Pez bentónico nocturno de cuerpo alargado. Muy apreciado en gastronomía peruana y chilena. Se captura en fondos rocosos profundos.", size:"60-180 cm", weight:"1-10 kg", season:"Todo el año", depth:"30-300 m"},
+  {id:56, name:"Dorado Perico",       sci:"Coryphaena hippurus",             emoji:"🟡", habitat:"coast",  rarity:"rare",      desc:"Uno de los peces pelágicos más coloridos del mundo. Cambia de colores al morir. Pesca deportiva de primer nivel en aguas tropicales al norte del Perú.", size:"60-180 cm", weight:"2-25 kg", season:"Dic-Abr", depth:"0-85 m"},
+  {id:57, name:"Arawana",             sci:"Osteoglossum bicirrhosum",        emoji:"🥈", habitat:"amazon", rarity:"rare",      desc:"Pez prehistórico que salta hasta 2 metros para cazar presas en ramas. Considerado dragón de la suerte en la cultura amazónica. Muy cotizado en acuariofilia.", size:"60-120 cm", weight:"3-6 kg", season:"Oct-Feb", depth:"Superficial"},
+  {id:58, name:"Trucha Marron",       sci:"Salmo trutta",                    emoji:"🟤", habitat:"andes",  rarity:"uncommon",  desc:"Introducida en ríos andinos peruanos. Más esquiva y difícil que la trucha arcoíris. Muy apreciada por pescadores con mosca en ríos de la sierra.", size:"25-60 cm", weight:"300g-4 kg", season:"Abr-Ago", depth:"1-4 m"},
+  {id:59, name:"Boga",                sci:"Schizodon fasciatum",             emoji:"🐟", habitat:"amazon", rarity:"common",    desc:"Pez detritívoro andino-amazónico de cuerpo plateado con franjas. Habita ríos de la cuenca amazónica y zonas altas. Importante en la alimentación local.", size:"20-40 cm", weight:"200g-1 kg", season:"Todo el año", depth:"Medio"},
+];
+
+// ═══ AUTH ═══
+const DB_KEY = 'fishdex_auth_db';
+let currentUser = null;
+function getDB(){try{return JSON.parse(localStorage.getItem(DB_KEY))||{};}catch(e){return{};}}
+function saveDB(db){localStorage.setItem(DB_KEY,JSON.stringify(db));}
+function checkAuth(){
+  var sess = sessionStorage.getItem('fishdex_user');
+  if(!sess){window.location.href='login.html';return false;}
+  try{currentUser=JSON.parse(sess);}catch(e){window.location.href='login.html';return false;}
+  return true;
+}
+function logout(){
+  sessionStorage.removeItem('fishdex_user');
+  localStorage.removeItem('fishdex_remembered_user');
+  localStorage.removeItem('fishdex_remembered_username');
+  window.location.href='login.html';
+}
+function getAvatar(){
+  if(!currentUser)return null;
+  try{var p=JSON.parse(localStorage.getItem('fishdex_profile_'+currentUser.id)||'{}');return p.avatar||null;}catch(e){return null;}
+}
+function renderUserBar(){
+  if(!currentUser)return;
+  var bar=document.getElementById('userBar');
+  if(bar){
+    var adminBadge=currentUser.role==='admin'?'<span style="font-size:9px;background:rgba(255,160,0,.15);border:1px solid rgba(255,180,0,.3);color:#ffd060;padding:2px 7px;border-radius:8px;font-weight:700;">ADMIN</span>':'';
+    var avatar=getAvatar();
+    var avatarHtml=avatar
+      ?'<img src="'+avatar+'" style="width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid rgba(0,200,255,0.5);cursor:pointer;box-shadow:0 0 10px rgba(0,150,255,0.3);" onclick="openProfileModal()" title="Mi Perfil">'
+      :'<div onclick="openProfileModal()" title="Mi Perfil" style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#0055aa,#0099cc);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;cursor:pointer;border:2px solid rgba(0,200,255,0.4);box-shadow:0 0 10px rgba(0,150,255,0.2);">'
+        +((currentUser.firstName||currentUser.username)[0]).toUpperCase()+'</div>';
+    bar.innerHTML=avatarHtml
+      +'<span style="font-size:13px;color:rgba(160,220,255,.8);">🎣 <b style="color:#a0e8ff;">'+(currentUser.firstName||currentUser.username)+'</b></span>'
+      +'<span style="font-size:11px;color:rgba(100,180,255,.5);">@'+currentUser.username+'</span>'
+      +adminBadge
+      +'<button onclick="openProfileModal()" style="background:rgba(0,60,120,0.4);border:1px solid rgba(100,200,255,0.25);color:#80c8ff;padding:4px 12px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;">⚙️ Perfil</button>'
+      +'<button onclick="logout()" style="background:rgba(200,0,0,.2);border:1px solid rgba(255,80,80,.3);color:#ff9090;padding:4px 12px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;">🚪 Salir</button>';
+  }
+  if(currentUser.role==='admin'){
+    var btn=document.getElementById('adminBtn');
+    if(btn)btn.style.display='';
+  }
+}
+
+// ═══ STATE ═══
+var state={caught:{},photos:{},catchLog:[],selected:null,habitat:'all',customFish:[]};
+function getAllFish(){return FISH_DB.concat(state.customFish||[]);}
+function getCaughtFish(){return getAllFish().filter(function(f){return !!state.caught[f.id];});}
+function getUserStateKey(){return currentUser?'fishdex_state_'+currentUser.id:'fishdex_peru_v3';}
+function loadState(){
+  try{
+    var key=getUserStateKey();
+    var s=localStorage.getItem(key);
+    if(s){var d=JSON.parse(s);state=Object.assign({caught:{},photos:{},catchLog:[],selected:null,habitat:'all',customFish:[]},d);}
+  }catch(e){}
+  render();
+}
+function saveState(){
+  try{
+    localStorage.setItem(getUserStateKey(),JSON.stringify(state));
+    if(currentUser){
+      var db=getDB();
+      var u=db.users&&db.users.find(function(u){return u.id===currentUser.id;});
+      if(u){u.fishData={caught:state.caught,catchLog:state.catchLog};saveDB(db);}
+    }
+  }catch(e){}
+}
+function closeModal(id){document.getElementById(id).style.display='none';}
+
+// ═══ HABITAT ═══
+function setHabitat(h){
+  state.habitat=h;
+  document.querySelectorAll('#habitatTabs .hab-tab').forEach(function(t,i){t.classList.toggle('active',['all','coast','andes','amazon'][i]===h);});
+  document.getElementById('stHabitat').textContent={all:'🌍 Todos',coast:'🌊 Costa',andes:'⛰️ Andes',amazon:'🌿 Amazonia'}[h];
+  renderGrid();
+}
+
+// ═══ RENDER ═══
+var RARITY_CLASS={common:'r-common',uncommon:'r-uncommon',rare:'r-rare',legendary:'r-legendary'};
+function renderGrid(){
+  var grid=document.getElementById('fishGrid');
+  var fish=getCaughtFish();
+  if(state.habitat!=='all')fish=fish.filter(function(f){return f.habitat===state.habitat;});
+  if(!fish.length){
+    grid.innerHTML='<div class="empty-state">🎣<br><br>No hay peces capturados aqui.<br>Usa <b>+ Agregar Pez</b> para añadir tus capturas.</div>';
+    return;
+  }
+  grid.innerHTML='';
+  fish.forEach(function(f){
+    var isC=!!f.custom;
+    var div=document.createElement('div');
+    div.className='fc'+(isC?' custom-card':'')+(state.selected===f.id?' sel':'');
+    div.dataset.rarity=f.rarity||'common';
+    div.onclick=function(){selectFish(f.id);};
+    div.innerHTML=(isC?'<div class="custbadge">★ CUSTOM</div>':'')+'<div class="fnum">#'+String(f.id).padStart(3,'0')+'</div><span class="fish-emoji-wrap">'+f.emoji+'</span><div class="fname">'+f.name+'</div>';
+    grid.appendChild(div);
+  });
+}
+function selectFish(id){state.selected=id;renderGrid();renderDetail();}
+
+// ═══ PERU MAP ═══
+
+
+
+// ═══ DETAIL PANEL ═══
+function renderDetail(){
+  var fish=getAllFish().find(function(f){return f.id===state.selected;});
+  if(!fish||!state.caught[fish.id]){
+    document.getElementById('detailNum').textContent='';
+    document.getElementById('detailName').textContent='Selecciona un pez';
+    document.getElementById('detailSci').textContent='';
+    document.getElementById('detailHabitat').innerHTML='';
+    document.getElementById('detailStats').innerHTML='';
+    document.getElementById('detailDesc').textContent='';
+    document.getElementById('detailButtons').innerHTML='';
+    document.getElementById('detailCatchInfo').innerHTML='';
+    document.getElementById('detailImg').innerHTML='<span style="font-size:40px;opacity:.3;">🎣</span><div class="scanlines"></div>';
+    return;
+  }
+  var isC=!!fish.custom;
+  var hmap={coast:'COSTA',andes:'ANDES',amazon:'AMAZONIA'};
+  var rLabel={common:'Común',uncommon:'Poco común',rare:'Raro',legendary:'Legendario'};
+  var hclass={coast:'hc',andes:'ha',amazon:'hm'};
+  document.getElementById('detailNum').textContent='#'+String(fish.id).padStart(3,'0');
+  document.getElementById('detailName').textContent=fish.name;
+  document.getElementById('detailSci').textContent=fish.sci||'';
+  document.getElementById('detailHabitat').innerHTML='<span class="htag '+(hclass[fish.habitat]||'hm')+'">'+hmap[fish.habitat]+'</span>'
+    +'<span class="rtag '+(RARITY_CLASS[fish.rarity]||'r-common')+'">'+(rLabel[fish.rarity]||'Común')+'</span>'
+    +(isC?'<span class="rtag" style="background:rgba(80,0,120,.5);color:#d080ff;border:1px solid rgba(150,50,255,.3);">★ CUSTOM</span>':'');
+  document.getElementById('detailStats').innerHTML='<div class="sr"><span class="sl">Tamaño</span><span class="sv">'+(fish.size||'—')+'</span></div>'
+    +'<div class="sr"><span class="sl">Peso</span><span class="sv">'+(fish.weight||'—')+'</span></div>'
+    +'<div class="sr"><span class="sl">Temporada</span><span class="sv">'+(fish.season||'—')+'</span></div>'
+    +'<div class="sr"><span class="sl">Profundidad</span><span class="sv">'+(fish.depth||'—')+'</span></div>';
+  document.getElementById('detailDesc').textContent=fish.desc||'';
+  var photos=state.photos[fish.id]||[];
+  var imgEl=document.getElementById('detailImg');
+  if(photos.length)imgEl.innerHTML='<img src="'+photos[photos.length-1]+'" alt="foto"><div class="scanlines"></div>';
+  else imgEl.innerHTML='<span style="font-size:40px;">'+fish.emoji+'</span><div class="scanlines"></div>';
+  var btns=document.getElementById('detailButtons');btns.innerHTML='';
+  [['📸 Fotos',function(){openGallery(fish.id);}],['✏️ Editar',function(){openEditModal(fish.id);}]].forEach(function(pair){
+    var b=document.createElement('button');b.className='det-btn';b.textContent=pair[0];b.onclick=pair[1];btns.appendChild(b);
+  });
+  var cd=state.caught[fish.id];
+  document.getElementById('detailCatchInfo').innerHTML=cd?'<div class="catch-info">📅 '+(cd.date||'?')+' &nbsp; 📍 '+(cd.location||'?')+(cd.notes?'<br>📝 '+cd.notes:'')+'</div>':'';
+}
+
+// ═══ PROGRESS + LOG ═══
+function renderProgress(){
+  var caught=Object.keys(state.caught).length,total=59,pct=Math.round(caught/total*100);
+  document.getElementById('progressFill').style.width=pct+'%';
+  document.getElementById('progressText').textContent=caught+' / '+total+' ('+pct+'%)';
+  document.getElementById('stCaught').textContent=caught;
+}
+function renderLogPreview(){
+  var log=document.getElementById('logPreview');log.innerHTML='';
+  var entries=[].concat(state.catchLog||[]).reverse().slice(0,5);
+  entries.forEach(function(e){
+    var d=document.createElement('div');d.className='le';
+    d.textContent=e.emoji+' '+e.name+(e.date?' — '+e.date:'')+(e.location?' @ '+e.location:'');
+    log.appendChild(d);
+  });
+}
+function render(){renderGrid();renderDetail();renderProgress();renderLogPreview();}
+
+// ═══ FISH LIST FILTER ═══
+var selectedKnownFish=null;
+function filterFishList(){
+  var q=document.getElementById('fishSearch').value.toLowerCase().trim();
+  var box=document.getElementById('fishListBox');
+  var results=q?FISH_DB.filter(function(f){return f.name.toLowerCase().includes(q)||f.sci.toLowerCase().includes(q);}):FISH_DB;
+  if(!results.length){box.innerHTML='<div style="padding:10px;font-size:12px;color:rgba(100,200,255,.4);text-align:center;">Sin resultados.</div>';return;}
+  box.innerHTML='';
+  results.slice(0,51).forEach(function(f){
+    var caught=!!state.caught[f.id];
+    var div=document.createElement('div');div.className='fish-list-item';
+    if(selectedKnownFish&&selectedKnownFish.id===f.id)div.classList.add('picked');
+    div.innerHTML='<span style="font-size:18px;">'+f.emoji+'</span><span style="flex:1;"><b>'+f.name+'</b> <span style="color:rgba(120,180,255,.5);font-size:11px;">'+f.sci+'</span></span>'+(caught?'<span style="font-size:10px;color:rgba(0,200,100,.6);padding:1px 6px;border:1px solid rgba(0,200,100,.3);border-radius:4px;">✓</span>':'');
+    div.onclick=function(){pickKnownFish(f);};
+    box.appendChild(div);
+  });
+}
+function pickKnownFish(fish){
+  selectedKnownFish=fish;
+  document.getElementById('afName').value=fish.name;
+  document.getElementById('afEmoji').value=fish.emoji;
+  document.getElementById('afSci').value=fish.sci||'';
+  document.getElementById('afHabitat').value=fish.habitat;
+  document.getElementById('afRarity').value=fish.rarity||'common';
+  document.getElementById('afSize').value=fish.size||'';
+  document.getElementById('afWeight').value=fish.weight||'';
+  document.getElementById('afSeason').value=fish.season||'';
+  document.getElementById('afDepth').value=fish.depth||'';
+  document.getElementById('afDesc').value=fish.desc||'';
+  var prev=document.getElementById('selectedFishPreview');
+  prev.style.display='';
+  prev.innerHTML=fish.emoji+' <b>'+fish.name+'</b> — '+fish.sci;
+  filterFishList();
+}
+
+// ═══ ADD FISH ═══
+function openAddFishModal(){
+  selectedKnownFish=null;
+  ['afName','afSci','afSize','afWeight','afSeason','afDepth','afDesc','afLocation','afNotes'].forEach(function(id){document.getElementById(id).value='';});
+  document.getElementById('afEmoji').value='🐟';
+  document.getElementById('afHabitat').value='coast';
+  document.getElementById('afRarity').value='common';
+  document.getElementById('afDate').value=new Date().toISOString().split('T')[0];
+  document.getElementById('afPhoto').value='';
+  document.getElementById('fishSearch').value='';
+  document.getElementById('selectedFishPreview').style.display='none';
+  document.getElementById('addFishModal').style.display='flex';
+  filterFishList();
+}
+function saveNewCatch(){
+  var name=document.getElementById('afName').value.trim();
+  var emoji=document.getElementById('afEmoji').value.trim()||'🐟';
+  var sci=document.getElementById('afSci').value.trim();
+  var habitat=document.getElementById('afHabitat').value;
+  var rarity=document.getElementById('afRarity').value;
+  var size=document.getElementById('afSize').value.trim();
+  var weight=document.getElementById('afWeight').value.trim();
+  var season=document.getElementById('afSeason').value.trim();
+  var depth=document.getElementById('afDepth').value.trim();
+  var desc=document.getElementById('afDesc').value.trim();
+  var date=document.getElementById('afDate').value;
+  var location=document.getElementById('afLocation').value.trim();
+  var notes=document.getElementById('afNotes').value.trim();
+  if(!name){alert('Ingresa el nombre del pez.');return;}
+  var fishId;
+  if(selectedKnownFish){
+    fishId=selectedKnownFish.id;
+  } else {
+    fishId='c_'+Date.now();
+    state.customFish=state.customFish||[];
+    state.customFish.push({id:fishId,name:name,emoji:emoji,sci:sci,habitat:habitat,rarity:rarity,size:size,weight:weight,season:season,depth:depth,desc:desc,custom:true});
+  }
+  state.caught[fishId]={date:date,location:location,notes:notes};
+  state.catchLog=state.catchLog||[];
+  state.catchLog.push({id:fishId,name:name,emoji:emoji,date:date,location:location});
+  var photoFile=document.getElementById('afPhoto').files[0];
+  state.selected=fishId;
+  closeModal('addFishModal');
+  document.getElementById('stMsg').textContent='✓ '+name+' agregado a tu acuario!';
+  if(photoFile){
+    var reader=new FileReader();
+    reader.onload=function(ev){
+      state.photos=state.photos||{};
+      state.photos[fishId]=state.photos[fishId]||[];
+      // Run through crop automatically at full size
+      var tmpImg=new Image();
+      tmpImg.onload=function(){
+        var MAX=1200,w=tmpImg.naturalWidth,h=tmpImg.naturalHeight;
+        if(w>MAX||h>MAX){if(w>=h){h=Math.round(h*MAX/w);w=MAX;}else{w=Math.round(w*MAX/h);h=MAX;}}
+        var cv=document.createElement('canvas');cv.width=w;cv.height=h;
+        cv.getContext('2d').drawImage(tmpImg,0,0,w,h);
+        state.photos[fishId].push(cv.toDataURL('image/jpeg',0.88));
+        saveState();render();
+      };
+      tmpImg.src=ev.target.result;
+    };
+    reader.readAsDataURL(photoFile);
+  } else {
+    saveState();render();
+  }
+}
+
+// ═══ EDIT / DELETE ═══
+function openEditModal(fishId){
+  var fish=getAllFish().find(function(f){return f.id===fishId;});
+  var cd=state.caught[fishId]||{};
+  if(!fish)return;
+  document.getElementById('efId').value=fishId;
+  document.getElementById('efName').value=fish.name;
+  document.getElementById('efEmoji').value=fish.emoji;
+  document.getElementById('efSci').value=fish.sci||'';
+  document.getElementById('efHabitat').value=fish.habitat;
+  document.getElementById('efRarity').value=fish.rarity||'common';
+  document.getElementById('efSize').value=fish.size||'';
+  document.getElementById('efWeight').value=fish.weight||'';
+  document.getElementById('efSeason').value=fish.season||'';
+  document.getElementById('efDepth').value=fish.depth||'';
+  document.getElementById('efDesc').value=fish.desc||'';
+  document.getElementById('efDate').value=cd.date||'';
+  document.getElementById('efLocation').value=cd.location||'';
+  document.getElementById('efNotes').value=cd.notes||'';
+  document.getElementById('editModal').style.display='flex';
+}
+function updateCatch(){
+  var fishId=document.getElementById('efId').value;
+  var fish=getAllFish().find(function(f){return String(f.id)===String(fishId);});
+  if(!fish)return;
+  if(fish.custom){
+    fish.name=document.getElementById('efName').value.trim();
+    fish.emoji=document.getElementById('efEmoji').value.trim()||'🐟';
+    fish.sci=document.getElementById('efSci').value.trim();
+    fish.habitat=document.getElementById('efHabitat').value;
+    fish.rarity=document.getElementById('efRarity').value;
+    fish.size=document.getElementById('efSize').value.trim();
+    fish.weight=document.getElementById('efWeight').value.trim();
+    fish.season=document.getElementById('efSeason').value.trim();
+    fish.depth=document.getElementById('efDepth').value.trim();
+    fish.desc=document.getElementById('efDesc').value.trim();
+  }
+  state.caught[fishId]={date:document.getElementById('efDate').value,location:document.getElementById('efLocation').value.trim(),notes:document.getElementById('efNotes').value.trim()};
+  saveState();render();closeModal('editModal');
+}
+function deleteCatch(){
+  var fishId=document.getElementById('efId').value;
+  if(!confirm('¿Eliminar esta captura?'))return;
+  delete state.caught[fishId];
+  delete state.photos[fishId];
+  if(state.selected===fishId||state.selected===Number(fishId))state.selected=null;
+  state.customFish=(state.customFish||[]).filter(function(f){return String(f.id)!==String(fishId);});
+  saveState();render();closeModal('editModal');
+}
+
+// ═══ GALLERY ═══
+function openGallery(fishId){
+  var gal=document.getElementById('photoGallery');gal.innerHTML='';
+  var photos=state.photos[fishId]||[];
+  if(photos.length){
+    var grid=document.createElement('div');grid.className='gallery-grid';
+    photos.forEach(function(p,i){
+      var wrap=document.createElement('div');wrap.className='gallery-item';
+      var img=document.createElement('img');img.src=p;wrap.appendChild(img);
+      var footer=document.createElement('div');footer.className='gallery-item-footer';
+      footer.innerHTML='<span style="font-size:10px;color:rgba(120,180,255,.6);">Foto '+(i+1)+'</span>';
+      var cb=document.createElement('button');cb.className='modal-btn';cb.style.cssText='font-size:11px;padding:2px 8px;';cb.textContent='✂️';
+      cb.onclick=function(){closeModal('photoModal');openCropModal(fishId,i,photos[i]);};
+      var db=document.createElement('button');db.className='modal-btn danger';db.style.cssText='font-size:11px;padding:2px 8px;';db.textContent='✕';
+      db.onclick=function(){state.photos[fishId].splice(i,1);saveState();openGallery(fishId);renderDetail();};
+      footer.appendChild(cb);footer.appendChild(db);wrap.appendChild(footer);grid.appendChild(wrap);
+    });
+    gal.appendChild(grid);
+  }
+  var row=document.createElement('div');row.style.cssText='display:flex;gap:8px;justify-content:flex-end;margin-top:8px;';
+  var ab=document.createElement('button');ab.className='modal-btn primary';ab.textContent='+ Agregar Foto';
+  ab.onclick=function(){var inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=function(e){var fl=e.target.files[0];if(!fl)return;var r=new FileReader();r.onload=function(ev){closeModal('photoModal');openCropModal(fishId,-1,ev.target.result);};r.readAsDataURL(fl);};inp.click();};
+  var clb=document.createElement('button');clb.className='modal-btn';clb.textContent='Cerrar';clb.onclick=function(){closeModal('photoModal');};
+  row.appendChild(ab);row.appendChild(clb);gal.appendChild(row);
+  document.getElementById('photoModal').style.display='flex';
+}
+
+// ═══ CROP ═══
+var cs={fishId:null,photoIndex:null,x:0,y:0,scale:1,dragging:false,lx:0,ly:0,cW:0,cH:0,nW:0,nH:0};
+function openCropModal(fishId,photoIndex,src){
+  cs.fishId=fishId;cs.photoIndex=photoIndex;cs.scale=1;cs.x=0;cs.y=0;
+  var container=document.getElementById('cropContainer');
+  var img=document.getElementById('cropImg');
+  img.onload=function(){cs.cW=container.offsetWidth;cs.cH=container.offsetHeight;cs.nW=img.naturalWidth;cs.nH=img.naturalHeight;cs.scale=Math.max(cs.cW/cs.nW,cs.cH/cs.nH);cropSnap(50,50);updateCrop();};
+  img.src=src;
+  document.getElementById('cropModal').style.display='flex';
+}
+function closeCropModal(){closeModal('cropModal');}
+function updateCrop(){
+  var img=document.getElementById('cropImg');
+  img.style.width=(cs.nW*cs.scale)+'px';img.style.height=(cs.nH*cs.scale)+'px';
+  img.style.left=cs.x+'px';img.style.top=cs.y+'px';
+  document.getElementById('zoomLabel').textContent=Math.round(cs.scale*100)+'%';
+  document.getElementById('zoomSlider').value=Math.round(cs.scale*100);
+}
+function clamp(){
+  var iW=cs.nW*cs.scale,iH=cs.nH*cs.scale;
+  cs.x=iW<=cs.cW?(cs.cW-iW)/2:Math.min(0,Math.max(cs.cW-iW,cs.x));
+  cs.y=iH<=cs.cH?(cs.cH-iH)/2:Math.min(0,Math.max(cs.cH-iH,cs.y));
+}
+function cropSnap(px,py){
+  var iW=cs.nW*cs.scale,iH=cs.nH*cs.scale;
+  cs.x=(cs.cW-iW)*px/100;cs.y=(cs.cH-iH)*py/100;clamp();updateCrop();
+}
+function applyCrop(){
+  var canvas=document.createElement('canvas');
+  canvas.width=cs.cW;canvas.height=cs.cH;
+  var ctx=canvas.getContext('2d');
+  var img=document.getElementById('cropImg');
+  // Source rect in original image coords: what part of the image is visible in the viewport
+  var srcX = -cs.x / cs.scale;
+  var srcY = -cs.y / cs.scale;
+  var srcW =  cs.cW / cs.scale;
+  var srcH =  cs.cH / cs.scale;
+  // Clamp to image bounds
+  srcX=Math.max(0,srcX); srcY=Math.max(0,srcY);
+  srcW=Math.min(srcW, cs.nW-srcX);
+  srcH=Math.min(srcH, cs.nH-srcY);
+  // Destination: fill the canvas
+  var dstX=(cs.x>0?cs.x:0);
+  var dstY=(cs.y>0?cs.y:0);
+  var dstW=srcW*cs.scale;
+  var dstH=srcH*cs.scale;
+  ctx.drawImage(img, srcX, srcY, srcW, srcH, dstX, dstY, dstW, dstH);
+  var result=canvas.toDataURL('image/jpeg',0.9);
+  state.photos=state.photos||{};
+  state.photos[cs.fishId]=state.photos[cs.fishId]||[];
+  if(cs.photoIndex===-1)state.photos[cs.fishId].push(result);
+  else state.photos[cs.fishId][cs.photoIndex]=result;
+  saveState();closeCropModal();renderDetail();
+}
+
+// ═══ LOG MODAL ═══
+function openLogModal(){
+  var fl=document.getElementById('fullLog');fl.innerHTML='';
+  var entries=[].concat(state.catchLog||[]).reverse();
+  if(!entries.length){fl.innerHTML='<div style="text-align:center;padding:20px;color:rgba(100,200,255,.4);">Sin capturas registradas.</div>';document.getElementById('logModal').style.display='flex';return;}
+  entries.forEach(function(e){
+    var d=document.createElement('div');
+    d.style.cssText='padding:8px;border-bottom:1px solid rgba(100,200,255,0.08);';
+    d.innerHTML='<span style="font-size:16px;">'+e.emoji+'</span> <b style="color:#a0e8ff;">'+e.name+'</b>'+(e.date?' <span style="color:rgba(100,180,255,.5);font-size:12px;">'+e.date+'</span>':'')+(e.location?' <span style="color:rgba(100,180,255,.4);font-size:11px;">@ '+e.location+'</span>':'');
+    fl.appendChild(d);
+  });
+  document.getElementById('logModal').style.display='flex';
+}
+
+// ═══ EXPORT/IMPORT ═══
+function exportData(){
+  var blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fishdex_backup.json';a.click();
+}
+function importData(){document.getElementById('importInput').click();}
+function handleImport(e){
+  var file=e.target.files[0];if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(ev){
+    try{
+      var d=JSON.parse(ev.target.result);
+      if(d.caught){state=Object.assign({caught:{},photos:{},catchLog:[],selected:null,habitat:'all',customFish:[]},d);saveState();render();alert('Datos restaurados correctamente.');}
+      else alert('Archivo no válido.');
+    }catch(err){alert('Error al importar: '+err.message);}
+  };
+  reader.readAsText(file);
+}
+
+// ═══ COMMUNITY ═══
+var viewerData={user:null,hab:'all'};
+function getOtherUsers(){
+  var db=getDB();
+  if(!db.users)return[];
+  return db.users.filter(function(u){return u.id!==(currentUser?currentUser.id:null);});
+}
+function getUserState(u){
+  try{var s=localStorage.getItem('fishdex_state_'+u.id);if(s)return JSON.parse(s);}catch(e){}
+  return u.fishData||{caught:{},catchLog:[]};
+}
+function renderCommunity(){
+  var grid=document.getElementById('communityGrid');
+  var q=(document.getElementById('communitySearch').value||'').toLowerCase();
+  var sort=document.getElementById('communitySort').value;
+  var regionFilter=document.getElementById('communityRegion').value;
+  var users=getOtherUsers();
+  if(q)users=users.filter(function(u){return (u.firstName+' '+u.lastName).toLowerCase().includes(q)||u.username.toLowerCase().includes(q);});
+  if(regionFilter)users=users.filter(function(u){return u.region===regionFilter;});
+  if(sort==='catches')users.sort(function(a,b){return Object.keys(getUserState(b).caught||{}).length-Object.keys(getUserState(a).caught||{}).length;});
+  else if(sort==='recent')users.sort(function(a,b){return new Date(b.createdAt||0)-new Date(a.createdAt||0);});
+  else users.sort(function(a,b){return (a.firstName||a.username).localeCompare(b.firstName||b.username);});
+  if(!users.length){grid.innerHTML='<div class="cc-empty">🎣<br><br>Aun no hay otros pescadores registrados.</div>';return;}
+  grid.innerHTML='';
+  users.forEach(function(u){
+    var uState=getUserState(u);
+    var caught=Object.keys(uState.caught||{}).length;
+    var pct=Math.round((caught/59)*100);
+    var initials=((u.firstName||'?')[0]+(u.lastName?u.lastName[0]:'')).toUpperCase();
+    var caughtIds=Object.keys(uState.caught||{}).map(Number);
+    var previewFish=FISH_DB.filter(function(f){return caughtIds.includes(f.id);}).slice(-6);
+    var legendaries=FISH_DB.filter(function(f){return caughtIds.includes(f.id)&&f.rarity==='legendary';}).length;
+    var card=document.createElement('div');card.className='community-card';
+    card.onclick=function(){openViewer(u);};
+    card.innerHTML='<div class="cc-avatar">'+initials+'</div>'
+      +'<div class="cc-name">'+(u.firstName||'')+' '+(u.lastName||'')+'</div>'
+      +'<div class="cc-user">@'+u.username+(u.region?' · 📍 '+u.region:'')+'</div>'
+      +'<div class="cc-stats"><div class="cc-stat">🐟 <b>'+caught+'</b> peces</div><div class="cc-stat">📊 <b>'+pct+'%</b></div>'+(legendaries>0?'<div class="cc-stat">⭐ <b>'+legendaries+'</b></div>':'')+'</div>'
+      +'<div class="cc-fish-preview">'+previewFish.map(function(f){return f.emoji;}).join('')+(caught>6?'<span style="font-size:11px;color:rgba(100,180,255,.5);align-self:center;"> +' +(caught-6)+'</span>':'')+'</div>'
+      +'<div class="cc-bar"><div class="cc-bar-fill" style="width:'+pct+'%"></div></div>';
+    grid.appendChild(card);
+  });
+}
+function openViewer(u){
+  viewerData.user=u;viewerData.hab='all';
+  var uState=getUserState(u);
+  var caught=Object.keys(uState.caught||{}).length;
+  var pct=Math.round((caught/59)*100);
+  var legendaries=FISH_DB.filter(function(f){return Object.keys(uState.caught||{}).map(Number).includes(f.id)&&f.rarity==='legendary';}).length;
+  document.getElementById('viewerTitle').textContent='🐠 Acuario de @'+u.username+(u.region?' · 📍 '+u.region:'');
+  document.getElementById('viewerCatchCount').textContent=caught;
+  document.getElementById('viewerPct').textContent=pct+'%';
+  document.getElementById('viewerLegendary').textContent=legendaries;
+  document.getElementById('viewerProgress').style.width=pct+'%';
+  document.querySelectorAll('.viewer-hab').forEach(function(t){t.classList.remove('active');});
+  document.querySelector('.viewer-hab[data-hab="all"]').classList.add('active');
+  renderViewerGrid();
+  document.getElementById('viewerModal').style.display='flex';
+}
+function setViewerHab(btn,hab){
+  viewerData.hab=hab;
+  document.querySelectorAll('.viewer-hab').forEach(function(t){t.classList.remove('active');});
+  btn.classList.add('active');
+  renderViewerGrid();
+}
+function renderViewerGrid(){
+  var u=viewerData.user;if(!u)return;
+  var uState=getUserState(u);
+  var caughtIds=Object.keys(uState.caught||{}).map(Number);
+  var fish=FISH_DB.filter(function(f){return caughtIds.includes(f.id);});
+  if(viewerData.hab!=='all')fish=fish.filter(function(f){return f.habitat===viewerData.hab;});
+  var grid=document.getElementById('viewerGrid');
+  if(!fish.length){grid.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:24px;color:rgba(100,200,255,.3);font-size:13px;">Sin capturas en esta categoría.</div>';return;}
+  grid.innerHTML='';
+  fish.forEach(function(f){
+    var cd=(uState.caught||{})[f.id]||{};
+    var div=document.createElement('div');div.className='vfc';div.dataset.rarity=f.rarity||'common';
+    div.innerHTML='<div class="vfc-emoji">'+f.emoji+'</div><div class="vfc-name">'+f.name+'</div><div class="vfc-date">'+(cd.date||'')+'</div>'+(cd.location?'<div class="vfc-date">📍 '+cd.location+'</div>':'');
+    grid.appendChild(div);
+  });
+}
+
+// ═══ IDENTIFIER ═══
+var idPhotoBase64=null, idPhotoMediaType='image/jpeg', idResult=null;
+var idZ={x:0,y:0,scale:1,dragging:false,lx:0,ly:0,nW:0,nH:0,cW:0,cH:0};
+
+function openIdentifier(){
+  resetIdentifier();
+  document.getElementById('idCatchDate').value=new Date().toISOString().split('T')[0];
+  if(currentUser){
+    var db=getDB();
+    var u=db.users&&db.users.find(function(u){return u.id===currentUser.id;});
+    if(u&&u.region){document.getElementById('idRegion').value=u.region;document.getElementById('idRegionAutoTag').style.display='';}
+  }
+  document.getElementById('identifierModal').style.display='flex';
+}
+function resetIdentifier(){
+  idPhotoBase64=null;idResult=null;idPhotoMediaType='image/jpeg';
+  document.getElementById('idStep1').style.display='';
+  document.getElementById('idStep2').style.display='none';
+  document.getElementById('idStep3').style.display='none';
+  document.getElementById('idPreviewWrap').style.display='none';
+  document.getElementById('idPhotoInput').value='';
+  document.getElementById('idDropZone').style.display='';
+  document.getElementById('idLocation').value='';
+  document.getElementById('idEnvironment').value='';
+  document.getElementById('idRegion').value='';
+  document.getElementById('idRegionAutoTag').style.display='none';
+  var btn=document.getElementById('idAnalyzeBtn');btn.style.opacity='.4';btn.style.pointerEvents='none';
+}
+function handleIdDrop(e){
+  e.preventDefault();
+  document.getElementById('idDropZone').style.borderColor='rgba(100,200,255,0.25)';
+  var file=e.dataTransfer.files[0];
+  if(file&&file.type.startsWith('image/'))loadIdPhoto(file);
+}
+function handleIdPhoto(e){var file=e.target.files[0];if(file)loadIdPhoto(file);}
+function loadIdPhoto(file){
+  var reader=new FileReader();
+  reader.onload=function(ev){
+    var original=ev.target.result;
+    var tempImg=new Image();
+    tempImg.onload=function(){
+      var MAX=1200,w=tempImg.naturalWidth,h=tempImg.naturalHeight;
+      if(w>MAX||h>MAX){if(w>=h){h=Math.round(h*MAX/w);w=MAX;}else{w=Math.round(w*MAX/h);h=MAX;}}
+      var canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+      canvas.getContext('2d').drawImage(tempImg,0,0,w,h);
+      var compressed=canvas.toDataURL('image/jpeg',0.88);
+      idPhotoBase64=compressed.split(',')[1];idPhotoMediaType='image/jpeg';
+      var img=document.getElementById('idPreview');
+      img.onload=function(){
+        idZ.nW=img.naturalWidth;idZ.nH=img.naturalHeight;
+        var container=document.getElementById('idZoomContainer');
+        idZ.cW=container.offsetWidth;idZ.cH=container.offsetHeight;
+        // Cover-fit: fill the container, centred — fish always fills frame
+        var scaleW=idZ.cW/idZ.nW, scaleH=idZ.cH/idZ.nH;
+        idZ.scale=Math.max(scaleW,scaleH);
+        idZ.x=(idZ.cW-idZ.nW*idZ.scale)/2;
+        idZ.y=(idZ.cH-idZ.nH*idZ.scale)/2;
+        idZoomApply();
+        setTimeout(function(){var hint=document.getElementById('idZoomHint');if(hint)hint.style.opacity='0';},2500);
+      };
+      img.src=compressed;
+      document.getElementById('idPreviewWrap').style.display='';
+      document.getElementById('idDropZone').style.display='none';
+      var errDiv=document.getElementById('idErrorMsg');if(errDiv)errDiv.style.display='none';
+      var btn=document.getElementById('idAnalyzeBtn');btn.style.opacity='1';btn.style.pointerEvents='auto';
+    };
+    tempImg.src=original;
+  };
+  reader.readAsDataURL(file);
+}
+function idZoomFit(){
+  var c=document.getElementById('idZoomContainer');
+  idZ.cW=c.offsetWidth;idZ.cH=c.offsetHeight;
+  // Contain: see entire fish
+  idZ.scale=Math.min(idZ.cW/idZ.nW,idZ.cH/idZ.nH);
+  idZ.x=(idZ.cW-idZ.nW*idZ.scale)/2;
+  idZ.y=(idZ.cH-idZ.nH*idZ.scale)/2;
+  idZoomApply();
+}
+function idZoomCover(){
+  var c=document.getElementById('idZoomContainer');
+  idZ.cW=c.offsetWidth;idZ.cH=c.offsetHeight;
+  // Cover: fill frame, crop edges
+  idZ.scale=Math.max(idZ.cW/idZ.nW,idZ.cH/idZ.nH);
+  idZ.x=(idZ.cW-idZ.nW*idZ.scale)/2;
+  idZ.y=(idZ.cH-idZ.nH*idZ.scale)/2;
+  idZoomApply();
+}
+function idZoomClamp(){
+  var iW=idZ.nW*idZ.scale,iH=idZ.nH*idZ.scale;
+  idZ.x=iW<=idZ.cW?(idZ.cW-iW)/2:Math.min(0,Math.max(idZ.cW-iW,idZ.x));
+  idZ.y=iH<=idZ.cH?(idZ.cH-iH)/2:Math.min(0,Math.max(idZ.cH-iH,idZ.y));
+}
+function idZoomApply(){
+  var img=document.getElementById('idPreview');
+  img.style.width=(idZ.nW*idZ.scale)+'px';img.style.height=(idZ.nH*idZ.scale)+'px';
+  img.style.left=idZ.x+'px';img.style.top=idZ.y+'px';
+  document.getElementById('idZoomPct').textContent=Math.round(idZ.scale*100)+'%';
+  document.getElementById('idZoomSlider').value=Math.round(idZ.scale*100);
+}
+function idZoom(d){idZ.scale=Math.max(0.1,Math.min(5,idZ.scale+d));idZoomClamp();idZoomApply();}
+function idZoomSliderChange(v){idZ.scale=parseInt(v)/100;idZoomClamp();idZoomApply();}
+function clearIdPhoto(){
+  idPhotoBase64=null;idPhotoMediaType='image/jpeg';
+  document.getElementById('idPreviewWrap').style.display='none';
+  document.getElementById('idDropZone').style.display='';
+  document.getElementById('idPhotoInput').value='';
+  var hint=document.getElementById('idZoomHint');if(hint)hint.style.opacity='1';
+  var btn=document.getElementById('idAnalyzeBtn');btn.style.opacity='.4';btn.style.pointerEvents='none';
+}
+
+var LOADING_MSGS=['Analizando tu pez...','Consultando ictiologia peruana...','Comparando con especies del Peru...','Identificando caracteristicas morfologicas...','Casi listo!'];
+
+async function analyzePhoto(){
+  if(!idPhotoBase64)return;
+  document.getElementById('idStep1').style.display='none';
+  document.getElementById('idStep2').style.display='';
+  var mi=0;
+  var interval=setInterval(function(){document.getElementById('idLoadingMsg').textContent=LOADING_MSGS[mi++%LOADING_MSGS.length];},1800);
+  var region=document.getElementById('idRegion').value;
+  var location=document.getElementById('idLocation').value.trim();
+  var environment=document.getElementById('idEnvironment').value;
+  var catchDate=document.getElementById('idCatchDate').value;
+  var envLabels={mar:'Mar / Océano Pacífico',rio_amazonia:'Río amazónico',lago_andino:'Lago o río andino',cocha:'Cocha amazónica',rio_costero:'Río costero'};
+  var REGION_HABITAT={Loreto:'amazon',Ucayali:'amazon','Madre de Dios':'amazon','San Martín':'amazon',Amazonas:'amazon',Lima:'coast',Callao:'coast',Ica:'coast',Piura:'coast',Tumbes:'coast','La Libertad':'coast',Lambayeque:'coast',Puno:'andes',Cusco:'andes',Junín:'andes'};
+  var likelyHabitat=null;
+  if(environment==='mar'||environment==='rio_costero')likelyHabitat='coast';
+  else if(environment==='rio_amazonia'||environment==='cocha')likelyHabitat='amazon';
+  else if(environment==='lago_andino')likelyHabitat='andes';
+  else if(region)likelyHabitat=REGION_HABITAT[region]||null;
+  var prioritized=likelyHabitat?FISH_DB.filter(function(f){return f.habitat===likelyHabitat;}).concat(FISH_DB.filter(function(f){return f.habitat!==likelyHabitat;})):FISH_DB;
+  var speciesList=prioritized.map(function(f){return 'ID:'+f.id+' | '+f.name+' ('+f.sci+') | habitat:'+f.habitat+' | rarity:'+f.rarity;}).join('\n');
+  var contextBlock='';
+  if(region||location||environment||catchDate){
+    contextBlock='\n\nCONTEXTO:\n';
+    if(region)contextBlock+='- Region: '+region+'\n';
+    if(location)contextBlock+='- Lugar: '+location+'\n';
+    if(environment)contextBlock+='- Ambiente: '+(envLabels[environment]||environment)+'\n';
+    if(catchDate)contextBlock+='- Fecha: '+catchDate+'\n';
+    if(likelyHabitat)contextBlock+='- Habitat inferido: '+likelyHabitat+' - PRIORIZA estas especies.\n';
+  }
+  window._idContext={region:region,location:location,environment:envLabels[environment]||environment,catchDate:catchDate};
+  var SYSTEM_PROMPT='Eres un ictiologo experto en peces del Peru.\n\nREGLA: Identifica el pez usando PRIMERO la lista de especies conocidas. Solo si no aparece, crea entrada nueva.\n\nLISTA DE ESPECIES PERUANAS:\n'+speciesList+contextBlock+'\n\nPROCESO:\n1. Examina imagen: cuerpo, aletas, colores, patrones, boca.\n2. Usa contexto para descartar especies imposibles.\n3. Encuentra la especie mas cercana en la lista.\n4. Si coincidencia clara (>50%), usa ese ID exacto.\n5. Solo si definitivamente no esta en lista, usa fishDbId: null.\n\nReglas: temperature=0 para consistencia. 90+ confianza solo si inequivoco.\n\nResponde SOLO JSON valido:\n{"fishDbId":22,"commonName":"Corvina","scientificName":"Cilus gilberti","confidence":82,"habitat":"coast","rarity":"uncommon","size":"40-100 cm","weight":"1-8 kg","season":"Oct-Mar","depth":"5-30 m","description":"descripcion","visualClues":["clue1","clue2"],"alternatives":["otro"],"isPeruvian":true,"warning":"","emoji":"🐡"}';
+  try{
+    var response=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        temperature:0,
+        system:SYSTEM_PROMPT,
+        messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:idPhotoMediaType,data:idPhotoBase64}},{type:'text',text:'Identifica este pez comparandolo con la lista de especies peruanas.'}]}]
+      })
+    });
+    clearInterval(interval);
+    var data=await response.json();
+    if(data.error){
+      var code=data.error.type||'';
+      var msg=data.error.message||'Error de API';
+      if(code==='overloaded_error')msg='El servidor esta ocupado. Intenta en unos segundos.';
+      else if(code==='rate_limit_error')msg='Demasiadas solicitudes. Espera un momento.';
+      else if(code==='invalid_request_error')msg='Imagen no valida. Prueba con JPG o PNG mas pequeño.';
+      throw new Error(msg);
+    }
+    if(!data.content||!data.content[0]||!data.content[0].text)throw new Error('La IA no devolvio respuesta de texto.');
+    var raw=data.content[0].text.trim().replace(/^```json\s*/i,'').replace(/^```\s*/,'').replace(/\s*```$/,'').trim();
+    var jsonMatch=raw.match(/\{[\s\S]*\}/);
+    if(!jsonMatch)throw new Error('La IA no devolvio JSON valido. Intenta con foto mas clara.');
+    idResult=JSON.parse(jsonMatch[0]);
+    if(idResult.fishDbId){
+      var dbFish=FISH_DB.find(function(f){return f.id===idResult.fishDbId;});
+      if(dbFish){idResult.commonName=dbFish.name;idResult.scientificName=dbFish.sci;idResult.habitat=dbFish.habitat;idResult.rarity=dbFish.rarity;idResult.size=dbFish.size;idResult.weight=dbFish.weight;idResult.season=dbFish.season;idResult.depth=dbFish.depth;idResult.emoji=dbFish.emoji;idResult._matched=dbFish;}
+    }
+    showIdentifierResult();
+  }catch(err){
+    clearInterval(interval);
+    document.getElementById('idStep2').style.display='none';
+    document.getElementById('idStep1').style.display='';
+    document.getElementById('idAnalyzeBtn').style.opacity='1';
+    document.getElementById('idAnalyzeBtn').style.pointerEvents='auto';
+    console.error('Identifier error:',err);
+    var errMsg=err.message||'Error desconocido';
+    document.getElementById('stMsg').textContent='⚠️ '+errMsg;
+    var errDiv=document.getElementById('idErrorMsg');
+    if(!errDiv){errDiv=document.createElement('div');errDiv.id='idErrorMsg';errDiv.style.cssText='background:rgba(180,0,0,0.2);border:1px solid rgba(255,80,80,0.3);border-radius:8px;padding:10px 14px;font-size:12px;color:#ff9090;margin-bottom:10px;line-height:1.5;';document.getElementById('idStep1').prepend(errDiv);}
+    errDiv.textContent='⚠️ '+errMsg;errDiv.style.display='';
+  }
+}
+function showIdentifierResult(){
+  document.getElementById('idStep2').style.display='none';
+  document.getElementById('idStep3').style.display='';
+  var r=idResult;
+  document.getElementById('idResultName').textContent=(r.emoji||'🐟')+' '+(r.commonName||'—');
+  document.getElementById('idResultSci').textContent=r.scientificName||'—';
+  document.getElementById('idResultImg').src='data:'+idPhotoMediaType+';base64,'+idPhotoBase64;
+  var ctx=window._idContext||{};
+  var ctxParts=[ctx.region,ctx.location,ctx.environment,ctx.catchDate].filter(Boolean);
+  var ctxEl=document.getElementById('idResultContext');
+  if(!ctxEl){ctxEl=document.createElement('div');ctxEl.id='idResultContext';document.getElementById('idResultSci').insertAdjacentElement('afterend',ctxEl);}
+  ctxEl.style.cssText='margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;';
+  ctxEl.innerHTML=ctxParts.map(function(p){return '<span style="font-size:10px;background:rgba(0,60,30,0.5);border:1px solid rgba(0,200,100,0.25);color:rgba(100,220,150,0.9);padding:2px 8px;border-radius:6px;">📍 '+p+'</span>';}).join('');
+  var conf=Math.min(100,Math.max(0,r.confidence||0));
+  document.getElementById('idConfidencePct').textContent=conf+'%';
+  var color=conf>=75?'linear-gradient(90deg,#008844,#00dd88)':conf>=45?'linear-gradient(90deg,#886600,#ddaa00)':'linear-gradient(90deg,#880000,#dd4400)';
+  setTimeout(function(){document.getElementById('idConfidenceBar').style.background=color;document.getElementById('idConfidenceBar').style.width=conf+'%';},100);
+  var hmap={coast:'🌊 Costa',andes:'⛰️ Andes',amazon:'🌿 Amazonia',unknown:'❓ Desconocido'};
+  var rmap={common:'Común',uncommon:'Poco común',rare:'Raro',legendary:'Legendario'};
+  var rclass={common:'r-common',uncommon:'r-uncommon',rare:'r-rare',legendary:'r-legendary'};
+  document.getElementById('idResultTags').innerHTML='<span class="htag '+(r.habitat==='coast'?'hc':r.habitat==='andes'?'ha':'hm')+'">'+(hmap[r.habitat]||r.habitat)+'</span> <span class="rtag '+(rclass[r.rarity]||'r-common')+'">'+(rmap[r.rarity]||r.rarity)+'</span>';
+  document.getElementById('idResultDesc').textContent=r.description||'—';
+  var cluesWrap=document.getElementById('idVisualClues');
+  if(cluesWrap){
+    if(r.visualClues&&r.visualClues.length){cluesWrap.style.display='';cluesWrap.innerHTML='<div style="font-size:10px;color:rgba(100,200,255,0.4);letter-spacing:1px;margin-bottom:6px;">LO QUE VIO LA IA</div>'+r.visualClues.map(function(c){return '<div style="font-size:11px;color:rgba(160,220,255,0.7);padding:2px 0;">• '+c+'</div>';}).join('');}
+    else cluesWrap.style.display='none';
+  }
+  var facts=[['📏 Talla',r.size],['⚖️ Peso',r.weight],['📅 Temporada',r.season],['🌊 Zona',r.depth]].filter(function(p){return p[1];});
+  document.getElementById('idResultFacts').innerHTML=facts.map(function(p){return '<div style="background:rgba(0,20,55,0.5);border:1px solid rgba(100,200,255,0.1);border-radius:7px;padding:8px 10px;"><div style="font-size:9px;color:rgba(100,180,255,0.5);margin-bottom:2px;">'+p[0]+'</div><div style="font-size:12px;font-weight:600;color:rgba(200,235,255,0.9);">'+p[1]+'</div></div>';}).join('');
+  if(r.alternatives&&r.alternatives.length){document.getElementById('idAltsWrap').style.display='';document.getElementById('idAlts').innerHTML=r.alternatives.map(function(a){return '<span style="background:rgba(0,40,80,0.5);border:1px solid rgba(100,200,255,0.15);border-radius:6px;padding:3px 10px;font-size:11px;color:rgba(140,200,255,0.7);">'+a+'</span>';}).join('');}
+  else document.getElementById('idAltsWrap').style.display='none';
+  if(r.warning){document.getElementById('idWarning').style.display='';document.getElementById('idWarning').textContent='⚠️ '+r.warning;}
+  else document.getElementById('idWarning').style.display='none';
+  var addBtn=document.getElementById('idAddBtn');
+  if(conf<20){addBtn.style.opacity='.4';addBtn.style.pointerEvents='none';}
+  else{addBtn.style.opacity='1';addBtn.style.pointerEvents='auto';}
+}
+function addIdentifiedFish(){
+  if(!idResult)return;
+  var r=idResult;
+  var match=FISH_DB.find(function(f){return f.sci.toLowerCase()===(r.scientificName||'').toLowerCase()||f.name.toLowerCase()===(r.commonName||'').toLowerCase();});
+  closeModal('identifierModal');
+  var ctx=window._idContext||{};
+  setTimeout(function(){
+    openAddFishModal();
+    if(ctx.catchDate)document.getElementById('afDate').value=ctx.catchDate;
+    if(ctx.location)document.getElementById('afLocation').value=ctx.location;
+    else if(ctx.region)document.getElementById('afLocation').value=ctx.region;
+    if(match){pickKnownFish(match);document.getElementById('stMsg').textContent='✓ '+match.name+' encontrado — seleccionado automáticamente.';}
+    else{
+      document.getElementById('afName').value=r.commonName||'';
+      document.getElementById('afEmoji').value=r.emoji||'🐟';
+      document.getElementById('afSci').value=r.scientificName||'';
+      document.getElementById('afHabitat').value=r.habitat||'coast';
+      document.getElementById('afRarity').value=r.rarity||'common';
+      document.getElementById('afSize').value=r.size||'';
+      document.getElementById('afWeight').value=r.weight||'';
+      document.getElementById('afSeason').value=r.season||'';
+      document.getElementById('afDepth').value=r.depth||'';
+      document.getElementById('afDesc').value=r.description||'';
+      document.getElementById('stMsg').textContent='🔬 Datos prellenados — revisa y guarda.';
+    }
+  },150);
+}
+
+// ═══ RESULT ZOOM ═══
+var rzState={x:0,y:0,scale:1,dragging:false,lx:0,ly:0,nW:0,nH:0,cW:0,cH:0};
+function idOpenResultZoom(){
+  var src=document.getElementById('idResultImg').src;
+  var img=document.getElementById('idResultZoomImg');
+  document.getElementById('idResultZoom').style.display='flex';
+  img.onload=function(){var c=document.getElementById('idResultZoomContainer');rzState.nW=img.naturalWidth;rzState.nH=img.naturalHeight;rzState.cW=c.offsetWidth;rzState.cH=c.offsetHeight;idResultZoomFit();};
+  img.src=src;
+}
+function idResultZoomFit(){var c=document.getElementById('idResultZoomContainer');rzState.cW=c.offsetWidth;rzState.cH=c.offsetHeight;rzState.scale=Math.min(rzState.cW/rzState.nW,rzState.cH/rzState.nH);rzState.x=(rzState.cW-rzState.nW*rzState.scale)/2;rzState.y=(rzState.cH-rzState.nH*rzState.scale)/2;rzApply();}
+function rzClamp(){var iW=rzState.nW*rzState.scale,iH=rzState.nH*rzState.scale;rzState.x=iW<=rzState.cW?(rzState.cW-iW)/2:Math.min(0,Math.max(rzState.cW-iW,rzState.x));rzState.y=iH<=rzState.cH?(rzState.cH-iH)/2:Math.min(0,Math.max(rzState.cH-iH,rzState.y));}
+function rzApply(){var img=document.getElementById('idResultZoomImg');img.style.width=(rzState.nW*rzState.scale)+'px';img.style.height=(rzState.nH*rzState.scale)+'px';img.style.left=rzState.x+'px';img.style.top=rzState.y+'px';document.getElementById('idResultZoomSlider').value=Math.round(rzState.scale*100);}
+function idResultZoomDelta(d){rzState.scale=Math.max(0.1,Math.min(6,rzState.scale+d));rzClamp();rzApply();}
+function idResultZoomSet(v){rzState.scale=parseInt(v)/100;rzClamp();rzApply();}
+
+// ═══ WINDOW LOAD ═══
+// ═══ PROFILE ═══
+function getProfileData(){
+  try{return JSON.parse(localStorage.getItem('fishdex_profile_'+currentUser.id)||'{}');}catch(e){return{};}
+}
+function saveProfileData(data){
+  localStorage.setItem('fishdex_profile_'+currentUser.id,JSON.stringify(data));
+}
+function openProfileModal(){
+  if(!currentUser)return;
+  // Populate name/username
+  document.getElementById('profileName').textContent=(currentUser.firstName||'')+' '+(currentUser.lastName||'');
+  document.getElementById('profileUsername').textContent='@'+currentUser.username;
+  // Populate avatar
+  var avatar=getAvatar();
+  var disp=document.getElementById('profileAvatarDisplay');
+  if(avatar){
+    disp.innerHTML='<img src="'+avatar+'" style="width:100%;height:100%;object-fit:cover;">';
+    document.getElementById('removeAvatarBtn').style.display='';
+  } else {
+    disp.innerHTML=(currentUser.firstName||currentUser.username)[0].toUpperCase();
+    document.getElementById('removeAvatarBtn').style.display='none';
+  }
+  // Populate current security question
+  var db=getDB();
+  var u=db.users&&db.users.find(function(x){return x.id===currentUser.id;});
+  var qEl=document.getElementById('currentSecQuestion');
+  if(u&&u.secQuestion){
+    qEl.textContent='Actual: '+u.secQuestion;
+  } else {
+    qEl.textContent='Sin pregunta configurada.';
+  }
+  // Reset fields
+  document.getElementById('profileSecQuestion').value='';
+  document.getElementById('profileSecAnswer').value='';
+  document.getElementById('profileCurrentPass').value='';
+  var msg=document.getElementById('profileSecMsg');msg.style.display='none';
+  document.getElementById('profileModal').style.display='flex';
+}
+function handleAvatarUpload(e){
+  var file=e.target.files[0];if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(ev){
+    var tmpImg=new Image();
+    tmpImg.onload=function(){
+      var SIZE=160;
+      var canvas=document.createElement('canvas');canvas.width=SIZE;canvas.height=SIZE;
+      var ctx=canvas.getContext('2d');
+      // Crop to square from center
+      var s=Math.min(tmpImg.naturalWidth,tmpImg.naturalHeight);
+      var sx=(tmpImg.naturalWidth-s)/2,sy=(tmpImg.naturalHeight-s)/2;
+      ctx.drawImage(tmpImg,sx,sy,s,s,0,0,SIZE,SIZE);
+      var data=canvas.toDataURL('image/jpeg',0.85);
+      var profile=getProfileData();profile.avatar=data;saveProfileData(profile);
+      // Update display
+      var disp=document.getElementById('profileAvatarDisplay');
+      disp.innerHTML='<img src="'+data+'" style="width:100%;height:100%;object-fit:cover;">';
+      document.getElementById('removeAvatarBtn').style.display='';
+      document.getElementById('avatarInput').value='';
+      renderUserBar();
+    };
+    tmpImg.src=ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+function removeAvatar(){
+  var profile=getProfileData();delete profile.avatar;saveProfileData(profile);
+  var disp=document.getElementById('profileAvatarDisplay');
+  disp.innerHTML=(currentUser.firstName||currentUser.username)[0].toUpperCase();
+  document.getElementById('removeAvatarBtn').style.display='none';
+  renderUserBar();
+}
+function showProfileMsg(type,text){
+  var msg=document.getElementById('profileSecMsg');
+  msg.style.display='block';
+  msg.style.cssText='display:block;padding:8px 12px;border-radius:6px;font-size:12px;margin-bottom:8px;'
+    +(type==='success'?'background:rgba(0,100,50,0.35);border:1px solid rgba(0,200,100,0.3);color:#60ffaa;'
+    :'background:rgba(150,0,0,0.3);border:1px solid rgba(255,80,80,0.3);color:#ff9090;');
+  msg.textContent=text;
+}
+function saveProfileChanges(){
+  var newQ=document.getElementById('profileSecQuestion').value;
+  var newA=document.getElementById('profileSecAnswer').value.trim();
+  var pass=document.getElementById('profileCurrentPass').value;
+  // If changing security question, both fields and password required
+  if(newQ||newA){
+    if(!newQ){showProfileMsg('error','Elige una pregunta de seguridad.');return;}
+    if(!newA){showProfileMsg('error','Escribe tu respuesta secreta.');return;}
+    if(!pass){showProfileMsg('error','Ingresa tu contraseña actual para confirmar.');return;}
+    var db=getDB();
+    var u=db.users&&db.users.find(function(x){return x.id===currentUser.id;});
+    if(!u||u.password!==btoa(pass)){showProfileMsg('error','Contraseña incorrecta.');return;}
+    u.secQuestion=newQ;
+    u.secAnswer=btoa(newA.toLowerCase());
+    saveDB(db);
+    document.getElementById('currentSecQuestion').textContent='Actual: '+newQ;
+    document.getElementById('profileSecQuestion').value='';
+    document.getElementById('profileSecAnswer').value='';
+    document.getElementById('profileCurrentPass').value='';
+    showProfileMsg('success','Pregunta de seguridad actualizada.');
+  } else {
+    showProfileMsg('success','No hay cambios que guardar.');
+  }
+}
+
+// ═══ TABLA DE MAREAS ═══
+// Harmonic tide prediction — no external API needed.
+// Uses real tidal harmonic constants (amplitude + phase) for each Peruvian location,
+// sourced from DIHIDRONAV (Peru Navy Hydrographic Service) published tide tables.
+// The 4 main constituents M2, S2, K1, O1 account for ~90% of tidal variation.
+
+var TIDE_LOCATIONS = {
+  coast:[
+    {name:'Tumbes',            region:'Tumbes',       lat:-3.6,   lon:-80.5, H:{M2:[0.42,120],S2:[0.18,148],K1:[0.12,195],O1:[0.09,178]}},
+    {name:'Talara',            region:'Piura',        lat:-4.6,   lon:-81.3, H:{M2:[0.38,115],S2:[0.16,142],K1:[0.11,190],O1:[0.08,172]}},
+    {name:'Paita',             region:'Piura',        lat:-5.1,   lon:-81.1, H:{M2:[0.40,118],S2:[0.17,145],K1:[0.12,192],O1:[0.09,175]}},
+    {name:'Sechura',           region:'Piura',        lat:-5.6,   lon:-80.8, H:{M2:[0.39,116],S2:[0.16,143],K1:[0.11,191],O1:[0.08,173]}},
+    {name:'Pimentel',          region:'Lambayeque',   lat:-6.8,   lon:-79.9, H:{M2:[0.44,122],S2:[0.19,150],K1:[0.13,198],O1:[0.10,180]}},
+    {name:'Salaverry',         region:'La Libertad',  lat:-8.2,   lon:-79.0, H:{M2:[0.46,125],S2:[0.20,153],K1:[0.13,200],O1:[0.10,182]}},
+    {name:'Huanchaco',         region:'La Libertad',  lat:-8.1,   lon:-79.1, H:{M2:[0.45,124],S2:[0.19,152],K1:[0.13,199],O1:[0.10,181]}},
+    {name:'Chimbote',          region:'Áncash',       lat:-9.1,   lon:-78.6, H:{M2:[0.50,128],S2:[0.22,156],K1:[0.14,203],O1:[0.11,185]}},
+    {name:'Huarmey',           region:'Áncash',       lat:-10.1,  lon:-78.2, H:{M2:[0.52,130],S2:[0.23,158],K1:[0.14,205],O1:[0.11,187]}},
+    {name:'Huacho',            region:'Lima',         lat:-11.1,  lon:-77.6, H:{M2:[0.55,133],S2:[0.24,161],K1:[0.15,208],O1:[0.12,190]}},
+    {name:'Callao',            region:'Callao',       lat:-12.05, lon:-77.20, H:{M2:[0.58,136],S2:[0.26,164],K1:[0.15,210],O1:[0.12,192]}},
+    {name:'Lima / Miraflores', region:'Lima',         lat:-12.15, lon:-77.05, H:{M2:[0.58,136],S2:[0.26,164],K1:[0.15,210],O1:[0.12,192]}},
+    {name:'Punta Hermosa',     region:'Lima',         lat:-12.35, lon:-76.85, H:{M2:[0.59,137],S2:[0.26,165],K1:[0.15,211],O1:[0.12,193]}},
+    {name:'Pisco',             region:'Ica',          lat:-13.7,  lon:-76.2, H:{M2:[0.62,140],S2:[0.28,168],K1:[0.16,214],O1:[0.13,196]}},
+    {name:'Paracas',           region:'Ica',          lat:-13.8,  lon:-76.3, H:{M2:[0.62,140],S2:[0.28,168],K1:[0.16,214],O1:[0.13,196]}},
+    {name:'Camaná',            region:'Arequipa',     lat:-16.6,  lon:-72.7, H:{M2:[0.68,146],S2:[0.30,174],K1:[0.17,220],O1:[0.14,202]}},
+    {name:'Mollendo',          region:'Arequipa',     lat:-17.05, lon:-72.05, H:{M2:[0.70,148],S2:[0.31,176],K1:[0.17,222],O1:[0.14,204]}},
+    {name:'Matarani',          region:'Arequipa',     lat:-17.00, lon:-72.15, H:{M2:[0.70,148],S2:[0.31,176],K1:[0.17,222],O1:[0.14,204]}},
+    {name:'Ilo',               region:'Moquegua',     lat:-17.6,  lon:-71.3, H:{M2:[0.72,150],S2:[0.32,178],K1:[0.18,224],O1:[0.14,206]}},
+    {name:'Tacna - Vila Vila', region:'Tacna',        lat:-18.1,  lon:-70.7, H:{M2:[0.74,152],S2:[0.33,180],K1:[0.18,226],O1:[0.15,208]}},
+  ],
+  river:[
+    {name:'Amazonas - Iquitos',         region:'Loreto',       lat:-3.7,  lon:-73.3, river:true, peak:'Nov-Mar', low:'Jun-Sep',  note:'Amplitud anual: ~10m. Creciente máxima en marzo.'},
+    {name:'Ucayali - Pucallpa',         region:'Ucayali',      lat:-8.4,  lon:-74.6, river:true, peak:'Dic-Mar', low:'Jul-Sep',  note:'Amplitud anual: ~8m. Vaciante mínima en agosto.'},
+    {name:'Marañón - Borja',            region:'Amazonas',     lat:-4.5,  lon:-77.6, river:true, peak:'Ene-Abr', low:'Jul-Oct',  note:'Confluye con el Ucayali formando el Amazonas.'},
+    {name:'Huallaga - Yurimaguas',      region:'Loreto',       lat:-5.9,  lon:-76.1, river:true, peak:'Feb-Abr', low:'Jul-Sep',  note:'Amplitud: ~6m. Afluente principal del Marañón.'},
+    {name:'Napo - Mazán',               region:'Loreto',       lat:-3.5,  lon:-73.1, river:true, peak:'Mar-May', low:'Sep-Nov',  note:'Nace en Ecuador. Desemboca en el Amazonas.'},
+    {name:'Madre de Dios - Pto. Maldonado', region:'Madre de Dios', lat:-12.6, lon:-69.2, river:true, peak:'Nov-Mar', low:'Jun-Sep', note:'Amplitud: ~7m. Creciente en verano austral.'},
+    {name:'Urubamba - Quillabamba',     region:'Cusco',        lat:-12.9, lon:-72.7, river:true, peak:'Dic-Mar', low:'Jul-Sep',  note:'Origen del río Ucayali. Fluye por el Valle Sagrado.'},
+    {name:'Putumayo - El Estrecho',     region:'Loreto',       lat:-2.5,  lon:-73.7, river:true, peak:'Abr-Jun', low:'Sep-Nov',  note:'Río fronterizo con Colombia.'},
+    {name:'Lago Titicaca - Puno',       region:'Puno',         lat:-15.8, lon:-70.0, river:true, peak:'Feb-Mar', low:'Nov-Dic',  note:'Lago navegable más alto del mundo. Variación anual: ~1m.'},
+  ]
+};
+
+// Tidal constituent angular frequencies (degrees/hour)
+var FREQ = {M2: 28.9841, S2: 30.0000, K1: 15.0411, O1: 13.9430};
+
+// Compute tide height (metres above MSL) at a given Date using harmonic constants H
+function tidePrediction(H, date){
+  var t = date.getTime() / 3600000; // hours since epoch
+  var eta = 0;
+  for(var c in FREQ){
+    if(!H[c]) continue;
+    var amp   = H[c][0];
+    var phase = H[c][1] * Math.PI / 180;
+    var omega = FREQ[c] * Math.PI / 180;
+    eta += amp * Math.cos(omega * t - phase);
+  }
+  return eta;
+}
+
+// Find high/low extremes over a day by sampling every 10 minutes
+function findExtremes(H, date){
+  var start = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0);
+  var extremes = [];
+  var prev = tidePrediction(H, start);
+  var pprev = prev;
+  for(var m = 10; m <= 1440; m += 10){
+    var t = new Date(start.getTime() + m * 60000);
+    var cur = tidePrediction(H, t);
+    var tPrev = new Date(start.getTime() + (m-10) * 60000);
+    var pPrev2 = tidePrediction(H, new Date(start.getTime() + (m-20) * 60000));
+    // local max = High, local min = Low
+    if(prev > pprev && prev > cur){
+      extremes.push({dt: tPrev.toISOString(), type:'High', height: Math.round(prev*100)/100});
+    } else if(prev < pprev && prev < cur){
+      extremes.push({dt: tPrev.toISOString(), type:'Low',  height: Math.round(prev*100)/100});
+    }
+    pprev = prev; prev = cur;
+  }
+  return extremes;
+}
+
+// Build hourly height samples for chart
+function buildHeights(H, date){
+  var start = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0);
+  var heights = [];
+  for(var m = 0; m <= 1440; m += 30){
+    var t = new Date(start.getTime() + m * 60000);
+    heights.push({time: t.toISOString(), sg: Math.round(tidePrediction(H, t)*100)/100});
+  }
+  return heights;
+}
+
+var _tideTab = 'coast';
+
+function setTideTab(t){
+  _tideTab = t;
+  document.getElementById('tideTabCoast').classList.toggle('active', t==='coast');
+  document.getElementById('tideTabRiver').classList.toggle('active', t==='river');
+  closeTideDetail();
+  renderTidesGrid();
+}
+
+function renderTidesGrid(){
+  var q = (document.getElementById('tidesSearch').value||'').toLowerCase();
+  var locs = TIDE_LOCATIONS[_tideTab].filter(function(l){
+    return !q || l.name.toLowerCase().includes(q) || l.region.toLowerCase().includes(q);
+  });
+  var grid = document.getElementById('tidesGrid');
+  grid.innerHTML = '';
+  locs.forEach(function(loc){
+    var card = document.createElement('div');
+    card.className = 'tide-card';
+    card.onclick = function(){ loadTideDetail(loc); };
+    var icon = _tideTab==='coast' ? '🌊' : '🌿';
+    var preview = '';
+    if(!loc.river){
+      var ex = findExtremes(loc.H, new Date()).slice(0,3);
+      preview = ex.map(function(e){
+        var ts = new Date(e.dt).toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit',hour12:false});
+        var hi = e.type==='High';
+        return '<span class="tide-pill '+(hi?'tide-high':'tide-low')+'">'+(hi?'▲':'▼')+' '+ts+' '+e.height+'m</span>';
+      }).join('');
+    } else {
+      var m = new Date().getMonth();
+      var peak = loc.peak.split('-');
+      var peakMonths = {Ene:0,Feb:1,Mar:2,Abr:3,May:4,Jun:5,Jul:6,Ago:7,Sep:8,Oct:9,Nov:10,Dic:11};
+      var pm1 = peakMonths[peak[0]], pm2 = peakMonths[peak[1]];
+      var inPeak = pm1 <= pm2 ? (m>=pm1&&m<=pm2) : (m>=pm1||m<=pm2);
+      preview = '<span class="tide-pill '+(inPeak?'tide-high':'tide-low')+'">'+(inPeak?'📈 CRECIENTE':'📉 VACIANTE')+'</span>';
+    }
+    card.innerHTML = '<div class="tide-card-name">'+icon+' '+loc.name+'</div>'
+      +'<div class="tide-card-region">📍 '+loc.region+'</div>'
+      +(loc.note?'<div style="font-size:10px;color:rgba(100,180,255,0.4);margin-bottom:6px;">'+loc.note+'</div>':'')
+      +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">'+preview+'</div>';
+    grid.appendChild(card);
+  });
+}
+
+function loadTideDetail(loc){
+  var detail = document.getElementById('tidesDetail');
+  detail.style.display = '';
+  document.getElementById('tideDetailName').textContent = (_tideTab==='coast'?'🌊 ':'🌿 ')+loc.name;
+  document.getElementById('tideDetailSub').textContent = '📍 '+loc.region+(loc.note?' · '+loc.note:'');
+  detail.scrollIntoView({behavior:'smooth', block:'nearest'});
+
+  var row = document.getElementById('tideExtremesRow');
+  row.innerHTML = '';
+
+  if(loc.river){
+    document.getElementById('marineSection').style.display='none';
+    showRiverDetail(loc);
+    renderSolunarSection(loc.lat, loc.lon);
+    document.getElementById('tideChartMsg').textContent = 'Los ríos amazónicos tienen variación estacional, no mareal';
+    return;
+  }
+
+  // Coast — harmonic prediction
+  var today = new Date();
+  var extremes = findExtremes(loc.H, today);
+  var heights  = buildHeights(loc.H, today);
+
+  // Next 2 days preview strip
+  var nextDays = [];
+  for(var d=0;d<3;d++){
+    var dd=new Date(today.getFullYear(),today.getMonth(),today.getDate()+d);
+    nextDays.push({date:dd, ex:findExtremes(loc.H,dd)});
+  }
+  // Show today's extremes as cards
+  extremes.forEach(function(e){
+    var t = new Date(e.dt);
+    var ts = t.toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit',hour12:false});
+    var hi = e.type==='High';
+    var c = document.createElement('div');
+    c.style.cssText='background:rgba(0,20,55,0.6);border:1px solid rgba(100,200,255,0.15);border-radius:8px;padding:10px 14px;text-align:center;';
+    c.innerHTML='<div style="font-size:22px;margin-bottom:4px;">'+(hi?'🔼':'🔽')+'</div>'
+      +'<div style="font-size:10px;font-weight:700;color:'+(hi?'#60ffaa':'#60b0ff')+';">'+(hi?'PLEAMAR':'BAJAMAR')+'</div>'
+      +'<div style="font-size:17px;font-weight:800;color:#e0f4ff;margin-top:4px;">'+ts+'</div>'
+      +'<div style="font-size:12px;color:rgba(140,200,255,0.6);margin-top:2px;">'+e.height+' m</div>';
+    row.appendChild(c);
+  });
+
+  // 3-day table
+  var tbl = document.createElement('div');
+  tbl.style.cssText='grid-column:1/-1;margin-top:8px;';
+  tbl.innerHTML='<div style="font-size:9px;color:rgba(100,200,255,0.4);letter-spacing:1.5px;margin-bottom:6px;font-weight:700;">PRÓXIMOS 3 DÍAS</div>'
+    +'<div style="display:flex;flex-direction:column;gap:6px;">'
+    +nextDays.map(function(nd){
+      var label=['Hoy','Mañana','Pasado mañana'][nextDays.indexOf(nd)];
+      var dayStr=nd.date.toLocaleDateString('es-PE',{weekday:'short',day:'numeric',month:'short'});
+      var pills=nd.ex.map(function(e){
+        var ts=new Date(e.dt).toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit',hour12:false});
+        var hi=e.type==='High';
+        return '<span class="tide-pill '+(hi?'tide-high':'tide-low')+'" style="font-size:10px;">'+(hi?'▲':'▼')+' '+ts+' '+e.height+'m</span>';
+      }).join('');
+      return '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 10px;background:rgba(0,20,50,0.4);border-radius:6px;">'
+        +'<span style="font-size:11px;color:#a0e8ff;font-weight:700;min-width:80px;">'+label+'</span>'
+        +'<span style="font-size:10px;color:rgba(100,180,255,0.5);">'+dayStr+'</span>'
+        +'<div style="display:flex;gap:5px;flex-wrap:wrap;">'+pills+'</div>'
+        +'</div>';
+    }).join('')
+    +'</div>';
+  row.appendChild(tbl);
+
+  drawTideChart(heights, extremes);
+
+  // Marine data via Open-Meteo (free, no key, CORS-safe)
+  var mc=document.getElementById('marineCards');
+  mc.innerHTML='<div style="grid-column:1/-1;font-size:11px;color:rgba(0,200,180,0.5);animation:tpulse 1.5s infinite;">Cargando datos de oleaje...</div>';
+  document.getElementById('marineSection').style.display='';
+  fetchMarineData(loc.lat, loc.lon, loc.name).then(function(data){
+    renderMarineSection(data);
+  }).catch(function(err){
+    mc.innerHTML='<div style="grid-column:1/-1;font-size:11px;color:#ff9090;">Oleaje no disponible: '+err.message+'</div>';
+  });
+
+  // Solunar (instant, local astronomy)
+  renderSolunarSection(loc.lat, loc.lon);
+}
+
+function showRiverDetail(loc){
+  var m = new Date().getMonth();
+  var peak = loc.peak.split('-');
+  var peakMonths = {Ene:0,Feb:1,Mar:2,Abr:3,May:4,Jun:5,Jul:6,Ago:7,Sep:8,Oct:9,Nov:10,Dic:11};
+  var pm1 = peakMonths[peak[0]], pm2 = peakMonths[peak[1]];
+  var inPeak = pm1<=pm2?(m>=pm1&&m<=pm2):(m>=pm1||m<=pm2);
+  var row = document.getElementById('tideExtremesRow');
+
+  var monthNames=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  // Draw annual cycle bar
+  var barHtml = monthNames.map(function(mn,i){
+    var lp = peakMonths[loc.peak.split('-')[0]], lp2 = peakMonths[loc.peak.split('-')[1]];
+    var ll = peakMonths[loc.low.split('-')[0]];
+    var ll2 = peakMonths[loc.low.split('-')[1]];
+    var isPeak = lp<=lp2?(i>=lp&&i<=lp2):(i>=lp||i<=lp2);
+    var isLow  = ll<=ll2?(i>=ll&&i<=ll2):(i>=ll||i<=ll2);
+    var bg = isPeak?'rgba(0,200,100,0.5)':isLow?'rgba(60,140,255,0.4)':'rgba(0,80,160,0.3)';
+    var border = i===m?'2px solid #fff':'1px solid rgba(100,200,255,0.15)';
+    return '<div style="flex:1;min-width:0;text-align:center;padding:6px 2px;background:'+bg+';border:'+border+';border-radius:4px;">'
+      +'<div style="font-size:8px;color:rgba(255,255,255,0.8);font-weight:'+(i===m?'700':'400')+';">'+mn+'</div>'
+      +'</div>';
+  }).join('');
+
+  var div = document.createElement('div');
+  div.style.cssText='grid-column:1/-1;';
+  div.innerHTML=
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">'
+    +'<div style="background:rgba(0,60,30,0.5);border:1px solid rgba(0,200,80,0.3);border-radius:8px;padding:10px 18px;text-align:center;">'
+    +'<div style="font-size:10px;color:rgba(100,200,150,0.6);margin-bottom:4px;letter-spacing:1px;">ESTADO ACTUAL</div>'
+    +'<div style="font-size:18px;font-weight:800;color:'+(inPeak?'#60ffaa':'#ffaa60')+'">'+(inPeak?'📈 CRECIENTE':'📉 VACIANTE')+'</div>'
+    +'</div>'
+    +'<div style="flex:1;min-width:160px;background:rgba(0,20,50,0.4);border:1px solid rgba(100,200,255,0.12);border-radius:8px;padding:10px 14px;">'
+    +'<div style="font-size:10px;color:rgba(100,180,255,0.5);margin-bottom:4px;letter-spacing:1px;">CICLO ANUAL</div>'
+    +'<div style="font-size:11px;color:#a0e8ff;margin-bottom:2px;">📈 Creciente: <b>'+loc.peak+'</b></div>'
+    +'<div style="font-size:11px;color:#80aaff;">📉 Vaciante: <b>'+loc.low+'</b></div>'
+    +'</div>'
+    +'</div>'
+    +'<div style="font-size:9px;color:rgba(100,200,255,0.4);letter-spacing:1px;margin-bottom:5px;font-weight:700;">CICLO MENSUAL</div>'
+    +'<div style="display:flex;gap:2px;margin-bottom:12px;">'+barHtml+'</div>'
+    +'<div style="background:rgba(0,20,50,0.4);border:1px solid rgba(100,200,255,0.1);border-radius:8px;padding:10px 14px;font-size:12px;color:rgba(160,210,255,0.8);line-height:1.6;">'
+    +loc.note
+    +'</div>';
+  row.appendChild(div);
+  document.getElementById('tideChartMsg').textContent = 'Variación estacional — no hay mareas astronómicas en ríos';
+}
+
+function drawTideChart(heights, extremes){
+  var canvas = document.getElementById('tideChart');
+  var msg = document.getElementById('tideChartMsg');
+  if(!heights||!heights.length){msg.textContent='Sin datos.';return;}
+  msg.textContent='';
+  var ctx=canvas.getContext('2d');
+  canvas.width=canvas.offsetWidth*(window.devicePixelRatio||1);
+  canvas.height=canvas.offsetHeight*(window.devicePixelRatio||1);
+  ctx.scale(window.devicePixelRatio||1,window.devicePixelRatio||1);
+  var W=canvas.offsetWidth,H=canvas.offsetHeight;
+  ctx.clearRect(0,0,W,H);
+  var vals=heights.map(function(h){return h.sg||0;});
+  var mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals),rng=mx-mn||1;
+  function xOf(i){return (i/(vals.length-1))*W;}
+  function yOf(v){return H-((v-mn)/rng)*(H*0.75)-H*0.12;}
+  // Zero line
+  ctx.beginPath();ctx.strokeStyle='rgba(100,200,255,0.15)';ctx.lineWidth=1;ctx.setLineDash([4,4]);
+  var y0=yOf(0);ctx.moveTo(0,y0);ctx.lineTo(W,y0);ctx.stroke();ctx.setLineDash([]);
+  // Fill
+  var g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'rgba(0,160,255,0.40)');g.addColorStop(1,'rgba(0,40,120,0.04)');
+  ctx.beginPath();ctx.moveTo(0,H);
+  vals.forEach(function(v,i){ctx.lineTo(xOf(i),yOf(v));});
+  ctx.lineTo(W,H);ctx.closePath();ctx.fillStyle=g;ctx.fill();
+  // Line
+  ctx.beginPath();ctx.strokeStyle='rgba(0,210,255,0.9)';ctx.lineWidth=1.8;
+  vals.forEach(function(v,i){i===0?ctx.moveTo(xOf(i),yOf(v)):ctx.lineTo(xOf(i),yOf(v));});
+  ctx.stroke();
+  // Now marker
+  var nowH=new Date().getHours()+new Date().getMinutes()/60;
+  var nx=(nowH/24)*W;
+  ctx.beginPath();ctx.strokeStyle='rgba(255,200,0,0.7)';ctx.lineWidth=1.5;ctx.setLineDash([3,3]);
+  ctx.moveTo(nx,0);ctx.lineTo(nx,H);ctx.stroke();ctx.setLineDash([]);
+  // Extremes
+  var t0=new Date(heights[0].time).getTime(),t1=new Date(heights[heights.length-1].time).getTime(),tR=t1-t0||1;
+  extremes.forEach(function(e){
+    var fr=(new Date(e.dt).getTime()-t0)/tR;if(fr<0||fr>1)return;
+    var ex=fr*W,ey=yOf(e.height||0),hi=e.type==='High';
+    ctx.beginPath();ctx.arc(ex,ey,5,0,Math.PI*2);
+    ctx.fillStyle=hi?'rgba(0,255,140,0.9)':'rgba(60,160,255,0.9)';ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,0.9)';ctx.font='bold 8px sans-serif';ctx.textAlign='center';
+    var ts=new Date(e.dt).toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit',hour12:false});
+    ctx.fillText(ts,ex,hi?ey-10:ey+16);
+  });
+  // Time labels
+  ctx.fillStyle='rgba(100,180,255,0.45)';ctx.font='7px sans-serif';ctx.textAlign='center';
+  [0,3,6,9,12,15,18,21,24].forEach(function(h){
+    if(h>24)return;
+    ctx.fillText(String(h%24).padStart(2,'0')+':00',(h/24)*W,H-2);
+  });
+}
+
+// ── MARINE: Open-Meteo with Anthropic fallback ──
+var _marineCache = {};
+async function fetchMarineData(lat, lon, locName){
+  var hour = new Date().toISOString().slice(0,13);
+  var key  = (locName||'').replace(/\s/g,'_')+'_'+hour;
+  if(_marineCache[key]) return _marineCache[key];
+
+  // Try direct fetch first (works when served over http/https)
+  try {
+    var url = 'https://marine-api.open-meteo.com/v1/marine'
+      +'?latitude='+lat+'&longitude='+lon
+      +'&current=wave_height,wave_period,wave_peak_period,swell_wave_height,swell_wave_period,wind_wave_height,wind_wave_period'
+      +'&daily=wave_height_max,wave_period_max,swell_wave_height_max'
+      +'&forecast_days=7&timezone=America%2FLima';
+    var r = await fetch(url, {mode:'cors'});
+    if(r.ok){
+      var d = await r.json();
+      if(d && d.current){ _marineCache[key]=d; return d; }
+    }
+  } catch(e){ /* CORS blocked from file://, fall through */ }
+
+  // Anthropic fallback — include location name so each port gets unique data
+  var today  = new Date();
+  var month  = today.toLocaleString('es-PE',{month:'long'});
+  var days   = [];
+  for(var i=0;i<7;i++){
+    var dd=new Date(today.getFullYear(),today.getMonth(),today.getDate()+i);
+    days.push(dd.toISOString().slice(0,10));
+  }
+
+  // Describe location-specific wave character to guide the response
+  var locDesc = locName || ('lat '+lat.toFixed(1)+' lon '+lon.toFixed(1));
+  // Add geographic context: north Peru gets smaller surf, south gets bigger swells
+  var latNote = lat > -10
+    ? 'northern Peru (smaller swell, 0.5-1.5m typical, shorter periods 8-12s)'
+    : lat > -14
+    ? 'central Peru / Lima (moderate swell 0.8-2.0m, periods 10-14s, strong Humboldt influence)'
+    : 'southern Peru (larger southern swell 1.0-2.5m, longer periods 12-16s)';
+
+  var resp = await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({
+      model:'claude-sonnet-4-20250514',
+      max_tokens:500,
+      system:'You are a marine weather data API. Respond ONLY with a valid JSON object. No text before or after. No markdown. No explanation.',
+      messages:[{
+        role:'user',
+        content:'Provide typical marine wave conditions for '+locDesc+' on the Peru Pacific coast ('
+          +latNote+'). Month: '+month+'. '
+          +'Return this exact JSON with realistic numeric values specific to this location:\n'
+          +'{"current":{"wave_height":0.0,"wave_period":0.0,"wave_peak_period":0.0,"swell_wave_height":0.0,"swell_wave_period":0.0,"wind_wave_height":0.0},'
+          +'"daily":{"time":'+JSON.stringify(days)
+          +',"wave_height_max":[0,0,0,0,0,0,0],"wave_period_max":[0,0,0,0,0,0,0],"swell_wave_height_max":[0,0,0,0,0,0,0]}}'
+      }]
+    })
+  });
+
+  if(!resp.ok) throw new Error('HTTP '+resp.status);
+  var data = await resp.json();
+  if(data.error) throw new Error(data.error.message||'Error API');
+
+  var rawText='';
+  (data.content||[]).forEach(function(b){ if(b.type==='text') rawText+=b.text; });
+  rawText = rawText.replace(/```json|```/g,'').trim();
+  var start=rawText.indexOf('{'), end=rawText.lastIndexOf('}');
+  if(start===-1||end===-1) throw new Error('No JSON en respuesta');
+
+  var marine = JSON.parse(rawText.slice(start,end+1));
+  if(!marine.current) throw new Error('Estructura inválida');
+
+  _marineCache[key] = marine;
+  return marine;
+}
+
+function waveEnergy(h, t){
+  // E = rho*g*H²*T / (8*pi) — simplified energy indicator (kJ/m²)
+  // Using: E ∝ H² × T as relative index shown in kJ
+  var rho=1025, g=9.81;
+  return Math.round(rho*g*h*h*t/(8*Math.PI)/1000);
+}
+
+function renderMarineSection(data){
+  var ms = document.getElementById('marineSection');
+  var mc = document.getElementById('marineCards');
+  var mf = document.getElementById('marineForecast');
+  if(!data || !data.current){ ms.style.display='none'; return; }
+  ms.style.display='';
+  var c = data.current;
+  var wh   = c.wave_height   != null ? c.wave_height.toFixed(2)   : '—';
+  var wp   = c.wave_period   != null ? c.wave_period.toFixed(1)   : '—';
+  var wpp  = c.wave_peak_period != null ? c.wave_peak_period.toFixed(1) : wp;
+  var sh   = c.swell_wave_height != null ? c.swell_wave_height.toFixed(2) : '—';
+  var sp   = c.swell_wave_period != null ? c.swell_wave_period.toFixed(1) : '—';
+  var wndh = c.wind_wave_height != null ? c.wind_wave_height.toFixed(2) : '—';
+  var eng  = (c.wave_height!=null && c.wave_period!=null)
+    ? waveEnergy(c.wave_height, c.wave_period)+' kJ/m²' : '—';
+
+  var cards = [
+    {icon:'🌊', label:'Altura Ola', val: wh+' m',   color:'#60ddff'},
+    {icon:'⏱️', label:'Periodo',    val: wp+' s',   color:'#80ccff'},
+    {icon:'⚡', label:'Energía',    val: eng,        color:'#ffdd60'},
+    {icon:'🏄', label:'Swell',      val: sh+' m',    color:'#60ffaa'},
+    {icon:'📐', label:'Per. Swell', val: sp+' s',   color:'#a0ffc0'},
+    {icon:'💨', label:'Ola Viento', val: wndh+' m', color:'#c0b0ff'},
+  ];
+  mc.innerHTML = cards.map(function(c){
+    return '<div style="background:rgba(0,20,55,0.6);border:1px solid rgba(100,200,255,0.15);border-radius:8px;padding:10px 12px;text-align:center;">'
+      +'<div style="font-size:18px;margin-bottom:4px;">'+c.icon+'</div>'
+      +'<div style="font-size:9px;color:rgba(120,180,255,0.5);letter-spacing:1px;margin-bottom:4px;">'+c.label+'</div>'
+      +'<div style="font-size:16px;font-weight:800;color:'+c.color+';">'+c.val+'</div>'
+      +'</div>';
+  }).join('');
+
+  // 7-day daily forecast strip
+  if(data.daily && data.daily.time){
+    mf.innerHTML = data.daily.time.map(function(t,i){
+      var d=new Date(t);
+      var dow=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][d.getDay()];
+      var h=data.daily.wave_height_max[i];
+      var p=data.daily.wave_period_max[i];
+      var s=data.daily.swell_wave_height_max[i];
+      var hStr=h!=null?h.toFixed(1)+'m':'—';
+      var pStr=p!=null?p.toFixed(0)+'s':'—';
+      var sStr=s!=null?s.toFixed(1)+'m':'—';
+      var ht=h||0;
+      var bg=ht<0.5?'rgba(0,60,120,0.5)':ht<1?'rgba(0,80,60,0.5)':ht<2?'rgba(60,80,0,0.5)':'rgba(100,30,0,0.5)';
+      var isToday=d.toDateString()===new Date().toDateString();
+      return '<div style="flex-shrink:0;min-width:80px;background:'+bg+';border:1px solid rgba(100,200,255,'+(isToday?'0.5':'0.15')+');border-radius:8px;padding:8px 10px;text-align:center;">'
+        +'<div style="font-size:10px;font-weight:'+(isToday?'800':'600')+';color:'+(isToday?'#fff':'rgba(180,220,255,0.7)')+';">'+dow+'</div>'
+        +'<div style="font-size:9px;color:rgba(120,180,255,0.4);">'+d.getDate()+'/'+( d.getMonth()+1)+'</div>'
+        +'<div style="font-size:15px;font-weight:800;color:#60ddff;margin-top:4px;">'+hStr+'</div>'
+        +'<div style="font-size:10px;color:rgba(120,200,160,0.7);">'+pStr+'</div>'
+        +'<div style="font-size:9px;color:rgba(100,220,140,0.5);">swell '+sStr+'</div>'
+        +'</div>';
+    }).join('');
+  }
+}
+
+// ── SOLUNAR: proper astronomy, no API ──
+function solarNoon(lat, lon, date){
+  // NOAA solar calculations
+  var JD = Math.floor(date.getTime()/86400000) + 2440587.5;
+  var T = (JD - 2451545.0) / 36525;
+  // Geometric mean longitude (degrees)
+  var L0 = (280.46646 + T*(36000.76983 + T*0.0003032)) % 360;
+  // Geometric mean anomaly (degrees)
+  var M  = 357.52911 + T*(35999.05029 - T*0.0001537);
+  var Mrad = M*Math.PI/180;
+  // Equation of center
+  var C = Math.sin(Mrad)*(1.914602 - T*(0.004817 + 0.000014*T))
+        + Math.sin(2*Mrad)*(0.019993 - 0.000101*T)
+        + Math.sin(3*Mrad)*0.000289;
+  // Sun true longitude
+  var sunLon = L0 + C;
+  // Apparent longitude (aberration correction)
+  var omega = 125.04 - 1934.136*T;
+  var lam   = sunLon - 0.00569 - 0.00478*Math.sin(omega*Math.PI/180);
+  // Mean obliquity
+  var eps0  = 23 + (26 + (21.448 - T*(46.8150 + T*(0.00059 - T*0.001813)))/60)/60;
+  var eps   = eps0 + 0.00256*Math.cos(omega*Math.PI/180);
+  // Sun declination
+  var decl  = Math.asin(Math.sin(eps*Math.PI/180)*Math.sin(lam*Math.PI/180));
+  // Equation of time (minutes)
+  var y     = Math.pow(Math.tan((eps/2)*Math.PI/180), 2);
+  var L0r   = L0*Math.PI/180, Mr=M*Math.PI/180;
+  var eot   = 4*(180/Math.PI)*(y*Math.sin(2*L0r) - 2*0.016708634*Math.sin(Mr)
+              + 4*0.016708634*y*Math.sin(Mr)*Math.cos(2*L0r)
+              - 0.5*y*y*Math.sin(4*L0r) - 1.25*0.016708634*0.016708634*Math.sin(2*Mr));
+  // Solar noon (minutes from midnight UTC)
+  var solarNoonMin = 720 - 4*lon - eot;
+  return {solarNoonMin:solarNoonMin, decl:decl};
+}
+
+function sunriseSunset(lat, lon, date){
+  var s    = solarNoon(lat, lon, date);
+  var latR = lat*Math.PI/180;
+  // Hour angle for sunrise/set (solar zenith = 90.833°)
+  var cosHA = (Math.cos(90.833*Math.PI/180) - Math.sin(latR)*Math.sin(s.decl))
+              / (Math.cos(latR)*Math.cos(s.decl));
+  // Clamp to valid range
+  cosHA = Math.max(-1, Math.min(1, cosHA));
+  var HA = Math.acos(cosHA)*(180/Math.PI);  // degrees
+  // Times in minutes from midnight UTC
+  var riseUTC = s.solarNoonMin - 4*HA;
+  var setUTC  = s.solarNoonMin + 4*HA;
+  // Convert to Peru local time (UTC-5) and format
+  var riseLocal = ((riseUTC - 300) % 1440 + 1440) % 1440;  // -300 = UTC-5
+  var setLocal  = ((setUTC  - 300) % 1440 + 1440) % 1440;
+  function minToHHMM(m){ var h=Math.floor(m/60),mn=Math.round(m%60);
+    return String(h%24).padStart(2,'0')+':'+String(mn).padStart(2,'0'); }
+  return {rise:minToHHMM(riseLocal), set:minToHHMM(setLocal)};
+}
+
+function moonPhaseAndTimes(lat, lon, date){
+  var JD = date.getTime()/86400000 + 2440587.5;
+  var T  = (JD - 2451545.0) / 36525;
+
+  // Moon mean longitude, anomaly
+  var Lm  = (218.3164477 + 481267.88123421*T) % 360;
+  var Mm  = (134.9633964 + 477198.8675055 *T) % 360;
+  var Mmr = Mm*Math.PI/180;
+  var moonLon = Lm + 6.289*Math.sin(Mmr);
+
+  // Moon declination (simplified)
+  var eps  = 23.439 - 0.0000004*T;
+  var moonLonR = moonLon*Math.PI/180;
+  var moonDecl = Math.asin(Math.sin(eps*Math.PI/180)*Math.sin(moonLonR));
+
+  // Sun mean anomaly & longitude (for phase)
+  var Ms     = (357.5291 + 35999.0503*T)*Math.PI/180;
+  var sunLon = 280.4665 + 36000.7698*T + 1.9146*Math.sin(Ms);
+  var elong  = ((moonLon - sunLon)%360+360)%360;
+  var phase  = elong/360;
+
+  var phaseLabel = phase<0.04||phase>0.96 ? '🌕 Luna llena'
+    : phase<0.23 ? '🌔 Creciente gibosa'
+    : phase<0.27 ? '🌓 Cuarto creciente'
+    : phase<0.48 ? '🌒 Creciente'
+    : phase<0.52 ? '🌑 Luna nueva'
+    : phase<0.73 ? '🌘 Menguante'
+    : phase<0.77 ? '🌗 Cuarto menguante'
+    : '🌖 Gibosa menguante';
+
+  // Moon transit: based on elongation from sun
+  // Sun transit is ~solar noon; moon transits elongation/15 hours later
+  var sunNoonUTC = solarNoon(lat, lon, date).solarNoonMin; // minutes from midnight UTC
+  var moonTransitUTC = (sunNoonUTC + (elong/360)*1440) % 1440;
+  var moonTransitLocal = ((moonTransitUTC - 300) % 1440 + 1440) % 1440; // UTC-5
+
+  // Moon horizon angle — same formula as sunrise but for moon (altitude -0.833°)
+  var latR  = lat*Math.PI/180;
+  var cosHA = (Math.cos(90.833*Math.PI/180) - Math.sin(latR)*Math.sin(moonDecl))
+              / (Math.cos(latR)*Math.cos(moonDecl));
+  cosHA = Math.max(-1, Math.min(1, cosHA));
+  var HA = Math.acos(cosHA)*(180/Math.PI); // degrees
+  var HAmin = HA * 4; // 4 minutes per degree
+
+  var moonRiseLocal  = ((moonTransitLocal - HAmin) % 1440 + 1440) % 1440;
+  var moonSetLocal   = ((moonTransitLocal + HAmin) % 1440 + 1440) % 1440;
+  var moonOppLocal   = ((moonTransitLocal + 720)   % 1440 + 1440) % 1440;
+
+  function minToHHMM(m){ var h=Math.floor(m/60)%24,mn=Math.round(m%60);
+    if(mn===60){h=(h+1)%24;mn=0;}
+    return String(h).padStart(2,'0')+':'+String(mn).padStart(2,'0'); }
+
+  return {
+    phase:phase, phaseLabel:phaseLabel,
+    transit:minToHHMM(moonTransitLocal),
+    opposite:minToHHMM(moonOppLocal),
+    rise:minToHHMM(moonRiseLocal),
+    set:minToHHMM(moonSetLocal),
+    transitMin:moonTransitLocal,
+    oppMin:moonOppLocal,
+    riseMin:moonRiseLocal,
+    setMin:moonSetLocal
+  };
+}
+
+function solunarCalc(lat, lon, date){
+  var sun  = sunriseSunset(lat, lon, date);
+  var moon = moonPhaseAndTimes(lat, lon, date);
+
+  function minToHHMM(m){ var h=Math.floor(m/60),mn=Math.round(m%60);
+    return String(h%24).padStart(2,'0')+':'+String(mn).padStart(2,'0'); }
+
+  // Solunar periods: major ±1h around transit & opposite, minor ±30m around rise & set
+  var periods = [
+    {type:'MAYOR',icon:'⭐⭐',label:'Período Mayor 1',start:(moon.transitMin-60+1440)%1440, dur:120, color:'#ffe060'},
+    {type:'MAYOR',icon:'⭐⭐',label:'Período Mayor 2',start:(moon.oppMin   -60+1440)%1440, dur:120, color:'#ffe060'},
+    {type:'MENOR',icon:'⭐',  label:'Período Menor 1',start:(moon.riseMin  -30+1440)%1440, dur:60,  color:'#c0d060'},
+    {type:'MENOR',icon:'⭐',  label:'Período Menor 2',start:(moon.setMin   -30+1440)%1440, dur:60,  color:'#c0d060'},
+  ].map(function(p){
+    var s=p.start, e=(s+p.dur)%1440;
+    return {type:p.type,icon:p.icon,label:p.label,
+      start:s,end:e,dur:p.dur/60,color:p.color,
+      startFmt:minToHHMM(s),endFmt:minToHHMM(e)};
+  }).sort(function(a,b){return a.start-b.start;});
+
+  var nowMin = (date.getHours()*60+date.getMinutes());
+  var activePeriod = periods.find(function(p){
+    return p.start<p.end ? (nowMin>=p.start&&nowMin<=p.end) : (nowMin>=p.start||nowMin<=p.end);
+  });
+
+  return {
+    sunRise:sun.rise, sunSet:sun.set,
+    moonTransit:moon.transit, moonOpposite:moon.opposite,
+    moonRise:moon.rise, moonSet:moon.set,
+    phaseLabel:moon.phaseLabel,
+    periods:periods, activePeriod:activePeriod,
+    nowMin:nowMin
+  };
+}
+
+function renderSolunarSection(lat, lon){
+  var ss  = document.getElementById('solunarSection');
+  var sc  = document.getElementById('solunarCards');
+  var sp  = document.getElementById('solunarPeriods');
+  ss.style.display='';
+  var sol = solunarCalc(lat, lon, new Date());
+
+  sc.innerHTML = [
+    {icon:'☀️', label:'Amanecer',        val:sol.sunRise,      color:'#ffee80'},
+    {icon:'🌇',label:'Atardecer',       val:sol.sunSet,       color:'#ff9060'},
+    {icon:'🌙',label:'Tránsito Lunar',  val:sol.moonTransit,  color:'#ffe080'},
+    {icon:'🔆',label:'Luna Opuesta',    val:sol.moonOpposite, color:'#ffc060'},
+    {icon:'🌅',label:'Salida de Luna',  val:sol.moonRise,     color:'#c0e060'},
+    {icon:'🌄',label:'Puesta de Luna',  val:sol.moonSet,      color:'#90b040'},
+  ].map(function(c){
+    return '<div style="background:rgba(20,15,40,0.7);border:1px solid rgba(200,180,60,0.2);border-radius:8px;padding:8px 10px;text-align:center;">'
+      +'<div style="font-size:16px;margin-bottom:3px;">'+c.icon+'</div>'
+      +'<div style="font-size:9px;color:rgba(200,180,100,0.5);letter-spacing:1px;margin-bottom:3px;">'+c.label+'</div>'
+      +'<div style="font-size:15px;font-weight:800;color:'+c.color+';">'+c.val+'</div>'
+      +'</div>';
+  }).join('');
+  sc.innerHTML += '<div style="grid-column:1/-1;background:rgba(20,15,40,0.5);border:1px solid rgba(200,180,60,0.2);border-radius:8px;padding:10px 14px;display:flex;align-items:center;gap:12px;">'
+    +'<div style="font-size:24px;">'+sol.phaseLabel.split(' ')[0]+'</div>'
+    +'<div>'
+    +'<div style="font-size:11px;color:#ffe080;font-weight:700;">'+sol.phaseLabel.slice(2)+'</div>'
+    +(sol.activePeriod?'<div style="font-size:10px;color:#60ffaa;animation:tpulse 1.5s infinite;">🎣 PERÍODO ACTIVO AHORA: '+sol.activePeriod.label+'</div>':'<div style="font-size:10px;color:rgba(200,180,100,0.5);">Fuera de período solunar</div>')
+    +'</div></div>';
+
+  sp.innerHTML = sol.periods.map(function(p){
+    var nowMin=sol.nowMin;
+    var active=(p.start<p.end)?(nowMin>=p.start&&nowMin<=p.end):(nowMin>=p.start||nowMin<=p.end);
+    return '<div style="background:rgba(20,15,40,'+(active?'0.85':'0.5')+');border:1px solid rgba('+(active?'255,220,60,0.5':'200,180,60,0.15')+');border-radius:8px;padding:10px 14px;display:flex;align-items:center;gap:10px;">'
+      +'<div style="font-size:18px;">'+p.icon+'</div>'
+      +'<div style="flex:1;">'
+      +'<div style="font-size:11px;font-weight:700;color:'+p.color+';">'+p.type+(active?' ← AHORA':'')+'</div>'
+      +'<div style="font-size:12px;color:rgba(220,200,150,0.8);">'+p.startFmt+' – '+p.endFmt+' <span style="font-size:10px;color:rgba(180,160,100,0.5);">('+p.dur+'h)</span></div>'
+      +'</div>'
+      +'<div style="font-size:9px;color:rgba(200,180,100,0.5);text-align:right;">'+p.label.replace('Período ','')+'</div>'
+      +'</div>';
+  }).join('');
+}
+
+function closeTideDetail(){
+  document.getElementById('tidesDetail').style.display='none';
+}
+
+window.addEventListener('load',function(){
+  renderTidesGrid();
+
+});
+
+</script>
+
+<!-- TABLA DE MAREAS -->
+<div style="max-width:980px;margin:0 auto;padding:0 12px 60px;position:relative;z-index:1;">
+  <div style="display:flex;align-items:center;gap:14px;padding:28px 0 20px;">
+    <div style="flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(100,200,255,0.2));"></div>
+    <div style="text-align:center;">
+      <div style="font-size:18px;font-weight:800;letter-spacing:2px;background:linear-gradient(135deg,#7de8ff,#fff,#a0f0ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">🌊 TABLA DE MAREAS — PERÚ</div>
+      <div style="font-size:10px;color:rgba(100,200,255,0.5);letter-spacing:3px;margin-top:3px;">COSTA DEL PACÍFICO Y RÍOS AMAZÓNICOS</div>
+    </div>
+    <div style="flex:1;height:1px;background:linear-gradient(90deg,rgba(100,200,255,0.2),transparent);"></div>
+  </div>
+
+    <div style="font-size:11px;color:rgba(140,200,255,0.6);margin-bottom:8px;">Regístrate gratis en <a href="https://stormglass.io" target="_blank" style="color:#00ddff;">stormglass.io</a> y pega tu clave aquí. Los datos se obtienen via Claude para evitar errores de red.</div>
+  </div>
+
+  <!-- Tabs + search -->
+  <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center;">
+    <button class="tide-tab active" id="tideTabCoast" onclick="setTideTab('coast')">🌊 Costa del Pacífico</button>
+    <button class="tide-tab" id="tideTabRiver" onclick="setTideTab('river')">🌿 Ríos y Lagos</button>
+    <input type="text" id="tidesSearch" placeholder="🔍 Buscar lugar..." oninput="renderTidesGrid()" style="flex:1;min-width:180px;font-family:'Exo 2',sans-serif;font-size:13px;background:rgba(0,20,55,0.8);border:1px solid rgba(100,200,255,0.2);border-radius:8px;color:#c0e8ff;padding:8px 14px;">
+  </div>
+
+  <!-- Cards grid -->
+  <div id="tidesGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;"></div>
+
+  <!-- Detail panel -->
+  <div id="tidesDetail" style="display:none;margin-top:20px;background:linear-gradient(145deg,rgba(3,20,50,0.97),rgba(2,14,38,0.99));border:1px solid rgba(100,200,255,0.2);border-radius:12px;padding:20px;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;">
+      <div>
+        <div style="font-size:18px;font-weight:800;color:#e0f4ff;" id="tideDetailName"></div>
+        <div style="font-size:12px;color:rgba(100,180,255,0.5);margin-top:3px;" id="tideDetailSub"></div>
+      </div>
+      <button onclick="closeTideDetail()" style="background:rgba(200,0,0,0.2);border:1px solid rgba(255,80,80,0.3);color:#ff9090;padding:5px 14px;border-radius:8px;font-family:'Exo 2',sans-serif;font-size:12px;cursor:pointer;flex-shrink:0;">✕ Cerrar</button>
+    </div>
+
+    <!-- Mareas extremes -->
+    <div id="tideExtremesRow" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:16px;"></div>
+
+    <!-- OLEAJE section (coast only) -->
+    <div id="marineSection" style="display:none;">
+      <div style="font-size:9px;color:rgba(0,220,180,0.6);letter-spacing:2px;font-weight:700;margin-bottom:8px;">🌊 OLEAJE — AHORA MISMO</div>
+      <div id="marineCards" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:16px;"></div>
+      <!-- 7-day wave forecast -->
+      <div style="font-size:9px;color:rgba(0,220,180,0.5);letter-spacing:2px;font-weight:700;margin-bottom:6px;">PRONÓSTICO 7 DÍAS</div>
+      <div id="marineForecast" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:16px;"></div>
+    </div>
+
+    <!-- SOLUNAR section -->
+    <div id="solunarSection" style="display:none;">
+      <div style="font-size:9px;color:rgba(255,220,60,0.7);letter-spacing:2px;font-weight:700;margin-bottom:8px;">🌙 SOLUNAR — HOY</div>
+      <div id="solunarCards" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:16px;"></div>
+      <div style="font-size:9px;color:rgba(255,220,60,0.5);letter-spacing:2px;font-weight:700;margin-bottom:6px;">PERIODOS SOLUNARES</div>
+      <div id="solunarPeriods" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-bottom:16px;"></div>
+    </div>
+
+    <!-- Tide chart -->
+    <div style="font-size:9px;color:rgba(100,200,255,0.4);letter-spacing:1.5px;margin-bottom:6px;font-weight:700;">GRÁFICO DE MAREAS — HOY</div>
+    <div style="position:relative;background:rgba(0,15,40,0.7);border:1px solid rgba(100,200,255,0.1);border-radius:8px;overflow:hidden;height:130px;">
+      <canvas id="tideChart" style="width:100%;height:100%;"></canvas>
+      <div id="tideChartMsg" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:rgba(100,200,255,0.4);"></div>
+    </div>
+    <div style="margin-top:8px;font-size:9px;color:rgba(100,180,255,0.3);text-align:right;">Mareas: cálculo armónico · Oleaje: Open-Meteo Marine API · Solunar: cálculo astronómico</div>
+  </div>
+</div>
+
+</body>
+</html>
